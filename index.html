@@ -7774,7 +7774,7 @@
             })[c],
         );
       const incAdmin = () => currentUser?.perfil === "admin";
-      const INCENTIVOS_LIBERADOS = true;
+      const INCENTIVOS_LIBERADOS = false;
       const incModuleAllowed = () => !!currentUser && (incAdmin() || INCENTIVOS_LIBERADOS);
       function incReset() {
         incEpoch++;
