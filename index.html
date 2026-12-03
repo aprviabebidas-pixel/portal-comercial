@@ -8758,7 +8758,7 @@
         const box = document.createElement("div");
         box.className = "inc-field";
         box.innerHTML =
-          '<h3>Colar Excel</h3><p class="hint">Primeira coluna: setor. Demais colunas: valores, na ordem selecionada. Sem cabeçalho.</p><div class="inc-line" id="incPasteFields"></div><textarea id="incPasteText" rows="6" placeholder="611\t100\t120"></textarea><label><input type="checkbox" id="incPasteClear"> Limpar células vazias</label><pre id="incPastePreview"></pre>';
+          '<h3>Colar Excel</h3><p class="hint">Primeira coluna: setor. Demais colunas: valores, na ordem selecionada. Sem cabeçalho. Aceita tabulação, vírgula ou ponto e vírgula. Para valores com vírgula decimal, use tabulação ou ponto e vírgula.</p><div class="inc-line" id="incPasteFields"></div><textarea id="incPasteText" rows="6" placeholder="611\t100\t120"></textarea><label><input type="checkbox" id="incPasteClear"> Limpar células vazias</label><pre id="incPastePreview"></pre>';
         const sels = box.querySelector("#incPasteFields");
         for (const f of fields) {
           const l = document.createElement("label"),
@@ -8788,7 +8788,9 @@
             .split("\n")
             .filter((l) => l.trim())
             .map((l) => {
-              const [sector, ...vs] = l.split("\t"),
+              const [sector, ...vs] = l.split(
+                l.includes("\t") ? "\t" : l.includes(";") ? ";" : ",",
+              ),
                 setor = sector.trim();
               if (
                 seen.has(setor) ||
