@@ -8792,12 +8792,12 @@
                 l.includes("\t") ? "\t" : l.includes(";") ? ";" : ",",
               ),
                 setor = sector.trim();
-              if (
-                seen.has(setor) ||
-                !d.p.some((p) => p.perfil === "rn" && p.codigo === setor) ||
-                vs.length !== fs.length
-              )
-                throw Error("Linha inválida: " + setor);
+              if (seen.has(setor))
+                throw Error(`Setor ${setor}: duplicado na colagem.`);
+              if (!d.p.some((p) => p.perfil === "rn" && p.codigo === setor))
+                throw Error(`Setor ${setor}: não cadastrado como participante RN deste incentivo.`);
+              if (vs.length !== fs.length)
+                throw Error(`Setor ${setor}: ${vs.length} valores recebidos, mas ${fs.length} campos selecionados. Confira a quantidade e a ordem das colunas.`);
               seen.add(setor);
               const valores = {};
               fs.forEach((f, i) => {
