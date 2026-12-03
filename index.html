@@ -8758,7 +8758,7 @@
         const box = document.createElement("div");
         box.className = "inc-field";
         box.innerHTML =
-          '<h3>Colar Excel</h3><p class="hint">Primeira coluna: setor. Demais colunas: valores, na ordem selecionada. Sem cabeçalho. Aceita tabulação, vírgula ou ponto e vírgula. Para valores com vírgula decimal, use tabulação ou ponto e vírgula.</p><div class="inc-line" id="incPasteFields"></div><textarea id="incPasteText" rows="6" placeholder="611\t100\t120"></textarea><label><input type="checkbox" id="incPasteClear"> Limpar células vazias</label><pre id="incPastePreview"></pre>';
+          '<h3>Colar Excel</h3><p class="hint">Primeira coluna: setor. Demais colunas: valores, na ordem selecionada. Sem cabeçalho. Aceita tabulação, vírgula ou ponto e vírgula. Para valores com vírgula decimal, use tabulação ou ponto e vírgula.</p><div class="inc-line" id="incPasteFields"></div><textarea id="incPasteText" rows="6" placeholder="611\t100\t120"></textarea><label><input type="checkbox" id="incPastePercent"> Percentuais do Excel em formato decimal (1,18 = 118%)</label><br><label><input type="checkbox" id="incPasteClear"> Limpar células vazias</label><pre id="incPastePreview"></pre>';
         const sels = box.querySelector("#incPasteFields");
         for (const f of fields) {
           const l = document.createElement("label"),
@@ -8801,8 +8801,16 @@
               seen.add(setor);
               const valores = {};
               fs.forEach((f, i) => {
-                if (vs[i].trim() || $("incPasteClear").checked)
-                  valores[f.id] = incParse(vs[i], f);
+                if (vs[i].trim() || $("incPasteClear").checked) {
+                  const raw = vs[i].trim();
+                  let valor = incParse(raw, f);
+                  if (f.tipo === "percentual" && valor !== null &&
+                      $("incPastePercent").checked && !raw.endsWith("%")) {
+                    valor *= 100;
+                    if (!Number.isFinite(valor)) throw Error("Percentual inválido: " + raw);
+                  }
+                  valores[f.id] = valor;
+                }
               });
               return { setor, valores };
             })
