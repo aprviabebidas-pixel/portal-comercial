@@ -8209,7 +8209,7 @@
                 line.className = "inc-line";
                 const rule = document.createElement("select");
                 rule.innerHTML = ["manual", "soma", "media", "razao", "nenhuma"]
-                  .map((t) => `<option>${t}</option>`)
+                  .map((t) => `<option value="${t}">${t === "razao" ? "Fórmula (Divisão)" : t}</option>`)
                   .join("");
                 rule.value = x["consolidacao_" + level] || "manual";
                 const label = document.createElement("span");
@@ -8220,13 +8220,20 @@
                   const s = document.createElement("select");
                   s.innerHTML =
                     `<option value="">${key === "numerador_id" ? "Numerador" : "Denominador"}</option>` +
-                    fields
-                      .filter((y) => y.id !== x.id && y.tipo !== "texto")
-                      .map(
-                        (y) =>
-                          `<option value="${y.id}">${incEsc(y.nome)}</option>`,
-                      )
-                      .join("");
+                    (model === "agrupado"
+                      ? [...groups, { id: null, nome: "Resumo geral" }]
+                      : [{ id: null, nome: "Campos do incentivo" }])
+                      .map((g) => {
+                        const options = fields
+                          .filter((y) => y.id !== x.id && y.tipo !== "texto" &&
+                            (model === "simples" || (y.indicador_id || null) === g.id))
+                          .map((y) => `<option value="${incEsc(y.id)}">${incEsc(g.nome)} — ${incEsc(y.nome)}</option>`)
+                          .join("");
+                        return options ? `<optgroup label="${incEsc(g.nome)}">${options}</optgroup>` : "";
+                      }).join("");
+                  s.style.maxWidth = "100%";
+                  s.style.minWidth = "0";
+                  s.setAttribute("aria-label", key === "numerador_id" ? "Numerador" : "Denominador");
                   s.value = config[key] || "";
                   s.hidden = rule.value !== "razao";
                   s.onchange = () => {
@@ -8241,6 +8248,14 @@
                 rule.onchange = () => {
                   x["consolidacao_" + level] = rule.value;
                   x["configuracao_" + level] = {};
+                  if (rule.value === "razao") {
+                    const local = fields.filter((y) => y.id !== x.id && y.tipo !== "texto" &&
+                      (model === "simples" || (y.indicador_id || null) === (x.indicador_id || null)));
+                    for (const [key, nome] of [["numerador_id", "REAL"], ["denominador_id", "META"]]) {
+                      const matches = local.filter((y) => y.nome.trim().toUpperCase() === nome);
+                      if (matches.length === 1) x["configuracao_" + level][key] = matches[0].id;
+                    }
+                  }
                   incDirty = true;
                   redraw();
                 };
@@ -8359,6 +8374,19 @@
                 ) {
                   alert("Informe casas decimais entre 0 e 2.");
                   return;
+                }
+                for (const x of fields) {
+                  for (const level of ["gv", "gc"]) {
+                    if (x["consolidacao_" + level] !== "razao") continue;
+                    const c = x["configuracao_" + level] || {};
+                    if (x.tipo !== "percentual" || ![c.numerador_id, c.denominador_id].every(
+                      (id) => fields.some((y) => y.id === id && y.id !== x.id && y.tipo !== "texto")
+                    )) {
+                      const grupo = groups.find((g) => g.id === x.indicador_id)?.nome || "Resumo geral";
+                      alert(`${grupo} — ${x.nome} (${level.toUpperCase()}): selecione numerador e denominador válidos para o campo percentual.`);
+                      return;
+                    }
+                  }
                 }
                 const args = {
                   p_incentivo_id: d.i.id,
