@@ -2873,6 +2873,7 @@
           <button class="nav-item" id="navIncentivos" type="button" disabled>
             🏆 Painel de Incentivos
           </button>
+          <button class="nav-item hidden" id="navFer" type="button">🔄 Gestão de Feristas</button>
           <button class="nav-item hidden" id="navAdmin" type="button">
             ⚙️ Administração
           </button>
@@ -2926,7 +2927,9 @@
             <p class="lead">
               Consulte os indicadores e informações comerciais da Via Bebidas.
             </p>
+            <div id="ferBanner" class="notice hidden" style="margin:0 0 18px"></div>
             <div class="cards">
+              <article class="card hidden" id="ferCard"><div class="emoji">🔄</div><h3>Gestão de Feristas</h3><p>Gerencie substituições e consulte o histórico.</p><button class="primary" id="openFerCard">Acessar</button></article>
               <article class="card">
                 <div class="emoji">🛒</div>
                 <h3>Compradores</h3>
@@ -3285,6 +3288,7 @@
             <div id="tdMessage" class="message hidden" role="status"></div>
             <div id="tdRoot"></div>
           </section>
+          <section id="ferPage" class="hidden"><h1 class="page-title">Gestão de Feristas</h1><p class="lead">Atribuição temporária de rotas e histórico.</p><div id="ferMessage" class="message hidden" role="status"></div><div id="ferRoot"></div></section>
           <section id="adminPage" class="hidden">
             <h1 class="page-title">Gerenciamento de funcionários</h1>
             <p class="lead">
@@ -3491,6 +3495,7 @@
               </select>
             </div>
           </div>
+          <div class="field" id="rnTypeField"><label for="rnType">Classificação do RN</label><select id="rnType"><option value="titular">Titular</option><option value="ferista">Ferista</option></select></div>
           <div id="newPasswordField" class="field">
             <label for="userPassword"
               >Senha inicial (mínimo 8 caracteres)</label
@@ -3513,7 +3518,7 @@
             <label for="userSectors">Setores vinculados</label>
             <input id="userSectors" placeholder="Ex.: 611, 612, 613" />
             <div class="hint">
-              Separe os códigos por vírgula. RN e GV precisam de pelo menos um
+              Separe os códigos por vírgula. RN titular e GV precisam de pelo menos um
               setor. GC e Admin podem visualizar todos os setores.
             </div>
           </div>
@@ -3795,6 +3800,8 @@
       }
 
       function showPage(page) {
+        if (page === "ferPage" && currentUser?.perfil !== "admin") return;
+        if (ferBlocked() && page !== "homePage") return;
         if(page!=="pvPage" && !$("pvPage").classList.contains("hidden")) pvReset();
         $("navPV").classList.toggle("active",page==="pvPage");
         if (page === "incentivosPage" && !incModuleAllowed()) return;
@@ -3816,9 +3823,11 @@
           "incentivosPage",
           "pvPage",
           "adminPage",
+          "ferPage",
         ]) {
           $(id).classList.toggle("hidden", id !== page);
         }
+        $("navFer").classList.toggle("active", page === "ferPage");
         $("navInicio").classList.toggle("active", page === "homePage");
         $("navCompradores").classList.toggle(
           "active",
@@ -3857,7 +3866,7 @@
         showPage("homePage");
       }
 
-      function showPortal(user) {
+      async function showPortal(user) {
         incReset();
         if (buyerCache.owner !== user.id) {
           clearBuyerCache();
@@ -3865,6 +3874,8 @@
         }
         notesReset();
         currentUser = user;
+        ferContext = null;
+        if (user.perfil === "rn" && user.tipo_rn === "ferista") { try { ferContext = await ferRpc("contexto"); } catch { ferContext = null; } if(currentUser !== user) return; }
         $("notesFab").classList.remove("hidden");
         portalEnsureCacheOwner();
         $("loginScreen").classList.add("hidden");
@@ -3881,6 +3892,7 @@
         $("openIncentivosCard").disabled = !incAllowed;
         $("incModuleStatus").textContent = incAllowed ? "DISPONÍVEL" : "EM DESENVOLVIMENTO";
         $("openIncentivosCard").textContent = incAllowed ? "Acessar Incentivos" : "Em breve";
+        ferApply();
         showPage("homePage");
       }
 
@@ -3889,7 +3901,7 @@
         if (authError || !auth.user) return null;
         const { data, error } = await supabase
           .from("portal_usuarios")
-          .select("id,nome,login,perfil,ativo")
+          .select("id,nome,login,perfil,ativo,tipo_rn")
           .eq("id", auth.user.id)
           .single();
         if (error || !data || data.ativo !== true) return null;
@@ -3946,7 +3958,7 @@
             await supabase.auth.signOut();
             throw new Error("Sua conta não possui acesso autorizado.");
           }
-          showPortal(user);
+          await showPortal(user);
         } catch (err) {
           message(
             "loginError",
@@ -4080,6 +4092,9 @@
       const tdMetaEquipe = (a, sectors) =>
         sectors.reduce((sum, rn) => sum + tdMetaRN(a, rn), 0);
       async function tdLoadRn() {
+        const route = currentUser?.tipo_rn === "ferista" ? ferContext : null;
+        if (ferBlocked()) throw Error("Nenhuma rota atribuída.");
+        td.substituicaoId = route?.substituicao_id || null;
         const propostas = await tdQuery(
           supabase
             .from("portal_td_propostas")
@@ -4120,13 +4135,14 @@
         td.resultados = await tdQuery(
           supabase
             .from("portal_td_resultados")
-            .select("atividade_id,setor,realizado,revisao_admin")
+            .select("atividade_id,setor,realizado,revisao_admin,revisao_lancamento")
             .eq("proposta_id", p.id),
         );
         const rset = new Set(td.resultados.map((r) => r.setor));
         const setor =
           td.participantes.find((x) => rset.has(x.setor))?.setor ||
           td.participantes[0]?.setor;
+        if (route && String(setor) !== String(route.setor)) throw Error("Rota alterada. Atualize o portal.");
         td.setor = setor;
         td.atividades = td.atividades.map((a) => ({
           ...a,
@@ -4135,12 +4151,15 @@
         td.valores = {};
         td.base = {};
         td.revisoes = {};
+        td.revisoesLancamento = {};
         for (const a of td.atividades) {
           const r = td.resultados.find(
             (r) => r.atividade_id === a.id && r.setor === setor,
           );
           td.valores[a.id] = td.base[a.id] = r?.realizado ?? 0;
-          td.revisoes[a.id] = r?.revisao_admin ?? 0;
+          if (!r || r.revisao_lancamento == null) throw Error("Resultado indisponível. Atualize o módulo.");
+          td.revisoes[a.id] = r.revisao_admin;
+          td.revisoesLancamento[a.id] = r.revisao_lancamento;
         }
         tdRenderRn();
       }
@@ -4174,12 +4193,15 @@
         tdClear();
         tdRenderRn();
         try {
-          const result = await tdRpc("portal_td_salvar_rn", {
+          const result = await tdRpc("portal_td_salvar_rn_seguro", {
+            p_setor: String(td.setor),
+            p_substituicao_id: td.substituicaoId,
             p_proposta: td.proposta.id,
             p_itens: td.atividades.map((a) => ({
               atividade_id: a.id,
               realizado: td.valores[a.id],
               revisao_admin: td.revisoes[a.id],
+              revisao_lancamento: td.revisoesLancamento[a.id],
             })),
           });
           if (result.correcoes_preservadas?.length) {
@@ -4190,6 +4212,7 @@
               "success",
             );
           } else {
+            for (const item of result.resultados || []) { td.revisoes[item.atividade_id] = item.revisao_admin; td.revisoesLancamento[item.atividade_id] = item.revisao_lancamento; }
             td.base = { ...td.valores };
             message("tdMessage", "Alterações salvas com sucesso!", "success");
           }
@@ -4205,7 +4228,7 @@
               "tdMessage",
               "Esta proposta foi encerrada pelo gestor. Suas alterações não foram salvas.",
             );
-          } else tdErr(e);
+          } else { const msg = e.message || String(e); await tdLoadRn().catch(()=>{td.proposta=null;td.atividades=[];$("tdRoot").replaceChildren();}); message("tdMessage", msg + " — resultados recarregados; confira antes de lançar novamente."); }
         } finally {
           td.salvando = false;
           if (td.proposta && td.atividades.length) tdRenderRn();
@@ -5851,6 +5874,7 @@
           : v.slice(0, 3) + "••••" + v.slice(-2);
       }
       function sectorLabel(u) {
+        if (u.tipo_rn === "ferista") return "Rota temporária";
         const a = [...new Set((u.setores || []).map(String))].sort(
           (x, y) => Number(x) - Number(y),
         );
@@ -6043,7 +6067,7 @@
           l.className = "user-login";
           l.textContent = maskLogin(u.login);
           name.append(n, l);
-          cell(tr, roles[u.perfil] || u.perfil).className = "user-profile";
+          cell(tr, u.perfil === "rn" ? (u.tipo_rn === "ferista" ? "RN Ferista" : "RN Titular") : roles[u.perfil] || u.perfil).className = "user-profile";
           cell(tr, sectorLabel(u));
           const st = cell(tr, ""),
             pill = document.createElement("span");
@@ -6095,6 +6119,7 @@
         $("userLogin").readOnly = !!user;
         $("userRole").value = user?.perfil || "rn";
         $("userSectors").value = (user?.setores || []).join(", ");
+        $("rnType").value = user?.tipo_rn || "titular"; syncRnType();
         $("userActive").checked = user?.ativo ?? true;
         $("activeLine").classList.toggle("hidden", !user);
         $("newPasswordField").classList.toggle("hidden", !!user);
@@ -6124,10 +6149,11 @@
           const nome = $("userName").value.trim();
           const login = $("userLogin").value.trim().toLowerCase();
           const perfil = $("userRole").value;
-          const setores = parseSectors($("userSectors").value);
+          const tipo_rn = perfil === "rn" ? $("rnType").value : null;
+          const setores = tipo_rn === "ferista" ? [] : parseSectors($("userSectors").value);
           if (!nome || nome.length > 150)
             throw new Error("Informe um nome válido.");
-          if (["rn", "gv"].includes(perfil) && setores.length === 0) {
+          if ((perfil === "gv" || tipo_rn === "titular") && setores.length === 0) {
             throw new Error("Vincule pelo menos um setor para RN ou GV.");
           }
           let payload;
@@ -6138,6 +6164,7 @@
               nome,
               login,
               perfil,
+              tipo_rn,
               setores,
               ativo: $("userActive").checked,
             };
@@ -6145,7 +6172,7 @@
             const senha = $("userPassword").value;
             if (senha.length < 8 || senha.length > 128)
               throw new Error("A senha deve ter entre 8 e 128 caracteres.");
-            payload = { acao: "criar", nome, login, senha, perfil, setores };
+            payload = { acao: "criar", nome, login, senha, perfil, tipo_rn, setores };
           }
           const result = await adminRequest(payload);
           closeDialog();
@@ -7430,7 +7457,7 @@
             await supabase.auth.signOut();
             return;
           }
-          showPortal(user);
+          await showPortal(user);
         } catch {
           showLogin();
         }
@@ -9037,6 +9064,52 @@
       function pvPublish(){pvRun(async ok=>{if(!pvAdmin())return;const items=pvDraft.map((x,i)=>x.error?null:{...x,year:+$('pvY'+i).value,month:+$('pvM'+i).value}).filter(Boolean);if(!items.length)throw Error('Nenhum arquivo válido.');const keys=items.map(x=>x.year*100+x.month);if(new Set(keys).size!==keys.length||items.some(x=>!Number.isInteger(x.year)||x.year<2026||x.year>2100||!Number.isInteger(x.month)||x.month<1||x.month>12||x.year===2026&&x.month===1))throw Error('Períodos inválidos ou duplicados.');if(!confirm('Publicar '+items.length+' mês(es)? Os períodos existentes serão substituídos integralmente.'))return;const logs=[];for(const x of items){if(!ok())return;try{await pvRpc('importar',{p_ano:x.year,p_mes:x.month,p_arquivo:x.file,p_indicadores:x.data.indicators,p_participantes:x.data.participants,p_resultados:x.data.results,p_substituir:pvPeriods.some(p=>p.ano===x.year&&p.mes===x.month)});logs.push(x.file+': publicado');}catch(e){logs.push(x.file+': '+e.message);}}if(!ok())return;pvDraft=[];$('pvPreview').textContent=logs.join(' | ');pvPeriods=await pvRpc('listar_periodos');if(!ok())return;const years=[...new Set(pvPeriods.map(p=>p.ano))];$('pvYear').innerHTML=years.map(y=>`<option>${y}</option>`).join('');pvMonths(false);pvManage();await pvFetch(ok);});}
       function pvManage(){if(!pvAdmin())return;$('pvManage').innerHTML='<h3>Períodos publicados</h3>'+pvPeriods.map(p=>`<div class="td-controls"><span>${pvMonth(p)} · ${pvEsc(p.arquivo_origem)}</span><button class="danger small" data-pv-delete="${pvEsc(p.id)}">Excluir</button></div>`).join('');$('pvManage').querySelectorAll('[data-pv-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Excluir permanentemente este mês e todos os resultados?'))return;pvRun(async ok=>{await pvRpc('excluir_periodo',{p_periodo_id:b.dataset.pvDelete,p_confirmar:true});if(!ok())return;pvPeriods=await pvRpc('listar_periodos');if(!ok())return;$('pvYear').innerHTML=[...new Set(pvPeriods.map(p=>p.ano))].map(y=>`<option>${y}</option>`).join('');pvMonths(false);pvManage();await pvFetch(ok);});});}
       $('navPV').onclick=$('openPVCard').onclick=pvOpen;
+
+      let ferContext = null, ferChecking = false, ferBusy = false;
+      const ferIds = ['navCompradores','navRemuneracao','navGiro','navTarefas','navIncentivos','navPV','openCompradoresCard','openRemuneracaoCard','openGiroCard','openTarefasCard','openIncentivosCard','openPVCard'];
+      const ferBlocked = () => currentUser?.perfil === 'rn' && currentUser.tipo_rn === 'ferista' && !ferContext;
+      async function ferRpc(name,args={}) { const {data,error}=await supabase.rpc('portal_ferista_'+name,args); if(error) throw Error(error.message); return data; }
+      function syncRnType(){ const rn=$('userRole').value==='rn'; $('rnTypeField').classList.toggle('hidden',!rn); $('userSectors').disabled=rn&&$('rnType').value==='ferista'; }
+      $('userRole').onchange=$('rnType').onchange=syncRnType;
+      const ferDate = d => d ? String(d).split('-').reverse().join('/') : 'Sem previsão';
+      const ferReason = v => ({ferias:'Férias',afastamento:'Afastamento',outros:'Outros'}[v]||v);
+      function ferApply(){
+        const admin=currentUser?.perfil==='admin', fer=currentUser?.tipo_rn==='ferista';
+        $('navFer').classList.toggle('hidden',!admin); $('ferCard').classList.toggle('hidden',!admin);
+        $('ferBanner').classList.toggle('hidden',!fer);
+        if(fer){ $('ferBanner').textContent=ferContext ? `RN Ferista · Setor ${ferContext.setor} · Titular: ${ferContext.titular_nome} · ${ferReason(ferContext.motivo)} · ${ferDate(ferContext.data_inicio)} até ${ferDate(ferContext.data_fim)}` : 'RN Ferista — Nenhuma rota atribuída. Aguarde a atribuição pelo administrador.'; }
+        for(const id of ferIds) $(id).disabled=!!ferBlocked() || (id.includes('Incentivos')&&!incModuleAllowed());
+      }
+      async function ferCheck(){
+        if(ferChecking || currentUser?.tipo_rn!=='ferista') return;
+        ferChecking=true; const owner=currentUser.id;
+        try { const next=await ferRpc('contexto'); if(currentUser?.id!==owner)return;
+          if((next?.substituicao_id||null)!==(ferContext?.substituicao_id||null)||String(next?.setor)!==String(ferContext?.setor)) { $('appScreen').classList.add('hidden'); portalResetCache(); clearBuyerCache(); clearGiroCache(); location.reload(); return; }
+          ferContext=next; ferApply();
+        } catch { if(currentUser?.id===owner){ $('appScreen').classList.add('hidden'); portalResetCache(); clearBuyerCache(); clearGiroCache(); location.reload(); } }
+        finally{ferChecking=false;}
+      }
+      setInterval(ferCheck,15000); window.addEventListener('focus',ferCheck); document.addEventListener('visibilitychange',()=>{if(!document.hidden)ferCheck();});
+      for(const id of ferIds) $(id).addEventListener('click',e=>{if(ferBlocked()){e.preventDefault();e.stopImmediatePropagation();}},true);
+      async function ferOpen(){if(currentUser?.perfil!=='admin')return; showPage('ferPage'); await ferLoad();}
+      $('navFer').onclick=$('openFerCard').onclick=ferOpen;
+      async function ferLoad(){
+        if(ferBusy||currentUser?.perfil!=='admin')return; ferBusy=true; const owner=currentUser.id;
+        $('ferRoot').textContent='Carregando...';
+        try{const d=await ferRpc('consultar_gestao');if(currentUser?.id!==owner)return;ferRender(d);}
+        catch(e){message('ferMessage',e.message);$('ferRoot').textContent='Não foi possível carregar.';}
+        finally{ferBusy=false;}
+      }
+      function ferRender(d){
+        const esc=tdEsc, fs=d.feristas||[], ts=d.titulares||[], ss=d.substituicoes||[];
+        $('ferRoot').innerHTML=`<div class="panel"><h2>Nova substituição</h2><form id="ferForm"><div class="dialog-grid"><div class="field"><label>Ferista</label><select id="ferWho" required><option value="">Selecione</option>${fs.filter(f=>f.ativo).map(f=>`<option value="${esc(f.id)}">${esc(f.nome)} (${esc(f.status)})</option>`).join('')}</select></div><div class="field"><label>Titular / setor</label><select id="ferTarget" required><option value="">Selecione</option>${ts.map((t,i)=>`<option value="${i}">${esc(t.setor)} — ${esc(t.nome)}</option>`).join('')}</select></div><div class="field"><label>Motivo</label><select id="ferReason"><option value="ferias">Férias</option><option value="afastamento">Afastamento</option><option value="outros">Outros</option></select></div><div class="field"><label>Início</label><input id="ferStart" type="date" required value="${esc(d.data_atual)}"></div><div class="field"><label>Término (inclusive)</label><input id="ferEnd" type="date" required></div></div><button class="primary" type="submit">Registrar substituição</button></form></div><div class="panel" style="margin-top:16px"><div class="toolbar"><h2>Feristas cadastrados</h2><button class="secondary" id="ferRefresh">Atualizar</button></div><div class="table-wrap"><table class="users-table"><thead><tr><th>Nome</th><th>Situação</th></tr></thead><tbody>${fs.map(f=>`<tr><td>${esc(f.nome)}</td><td>${esc(f.status.replaceAll('_',' '))}</td></tr>`).join('')||'<tr><td colspan="2">Nenhum ferista cadastrado.</td></tr>'}</tbody></table></div></div><div class="panel" style="margin-top:16px"><h2>Histórico de substituições</h2><div class="table-wrap"><table class="users-table"><thead><tr><th>Ferista</th><th>Titular</th><th>Setor</th><th>Motivo</th><th>Início</th><th>Término</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${ss.map((x,i)=>`<tr><td>${esc(x.ferista_nome)}</td><td>${esc(x.titular_nome)}</td><td>${esc(x.setor)}</td><td>${esc(ferReason(x.motivo))}</td><td>${esc(ferDate(x.data_inicio))}</td><td>${esc(ferDate(x.data_fim))}</td><td>${esc(x.status)}</td><td>${['vigente','agendada','suspensa'].includes(x.status)?`<button class="secondary small" data-fer-extend="${i}">Alterar prazo</button> <button class="danger small" data-fer-close="${i}">Encerrar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">Nenhuma substituição registrada.</td></tr>'}</tbody></table></div></div>`;
+        $('ferRefresh').onclick=ferLoad;
+        $('ferReason').onchange=()=>{$('ferEnd').required=$('ferReason').value==='ferias';};
+        $('ferForm').onsubmit=e=>{e.preventDefault();const t=ts[Number($('ferTarget').value)];if(!t||!$('ferWho').value||$('ferTarget').value==='')return;ferMutate('registrar_substituicao',{p_ferista_id:$('ferWho').value,p_titular_id:t.id,p_setor:String(t.setor),p_motivo:$('ferReason').value,p_data_inicio:$('ferStart').value,p_data_fim:$('ferEnd').value||null});};
+        $('ferRoot').querySelectorAll('[data-fer-extend]').forEach(b=>b.onclick=()=>{const x=ss[Number(b.dataset.ferExtend)];const end=prompt('Novo término (AAAA-MM-DD). Deixe vazio para prazo indeterminado, exceto férias.',x.data_fim||'');if(end===null)return;if(end&&!/^\d{4}-\d{2}-\d{2}$/.test(end)){message('ferMessage','Informe uma data no formato AAAA-MM-DD.');return;}ferMutate('prorrogar_substituicao',{p_substituicao_id:x.id,p_data_fim:end||null});});
+        $('ferRoot').querySelectorAll('[data-fer-close]').forEach(b=>b.onclick=()=>{const x=ss[Number(b.dataset.ferClose)];if(confirm(`Encerrar substituição de ${x.ferista_nome} no setor ${x.setor}?`))ferMutate('encerrar_substituicao',{p_substituicao_id:x.id,p_confirmar:true});});
+      }
+      async function ferMutate(name,args){if(ferBusy||currentUser?.perfil!=='admin')return;ferBusy=true;const owner=currentUser.id;try{const d=await ferRpc(name,args);if(currentUser?.id!==owner)return;message('ferMessage',d?.mensagem||'Operação concluída.','success');}catch(e){message('ferMessage',e.message);return;}finally{ferBusy=false;}await ferLoad();}
 
       init();
     </script>
