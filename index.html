@@ -2604,7 +2604,7 @@
 #pvPage .td-table th:nth-child(n+3),#pvPage .td-table td:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;}
 @media(max-width:800px){#pvPage .pv-module-grid{grid-template-columns:1fr;}#pvPage .pv-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}#pvPage .pv-result{padding:12px;grid-template-rows:48px 40px repeat(3,minmax(30px,auto));}#pvPage .pv-result .pct{font-size:clamp(18px,5.6vw,25px);}#pvPage .pv-result .pair{font-size:11px;gap:5px;}}
 @media(max-width:350px){#pvPage .pv-results-grid{grid-template-columns:1fr;}}
- .sort-head{background:transparent;color:inherit;border:0;font:inherit;font-weight:700;padding:6px 2px;white-space:nowrap;cursor:pointer}.sort-head:hover{text-decoration:underline} #vasPage .buyer-table{min-width:1050px} #vasPage .buyer-summary{grid-template-columns:repeat(2,minmax(0,1fr))} @media(min-width:801px){#vasPage .buyer-summary{grid-template-columns:repeat(4,minmax(0,1fr))}} .vas-gap{color:#b42318;font-weight:700} .sidebar nav{overflow-y:auto;min-height:0}
+ .sort-head{background:transparent;color:inherit;border:0;font:inherit;font-weight:700;padding:6px 2px;white-space:nowrap;cursor:pointer}.sort-head:hover{text-decoration:underline} #vasPage .buyer-table{min-width:1250px} #vasPage .vas-group th{background:#344a69;color:white;text-align:center;position:static} #vasPage .buyer-table th{text-align:center} #vasPage .buyer-table td:nth-child(n+5){text-align:right} #vasPage .buyer-summary{grid-template-columns:repeat(2,minmax(0,1fr))} @media(min-width:801px){#vasPage .buyer-summary{grid-template-columns:repeat(3,minmax(0,1fr))}} .vas-gap{color:#b42318;font-weight:700} .sidebar nav{overflow-y:auto;min-height:0}
 .vas-icon{width:1.15em;height:1.15em;vertical-align:middle} #navVas .vas-icon{width:23px;height:23px} .pv-line-scroll{overflow-x:auto;max-width:100%} .pv-line-scroll svg{display:block;width:100%;min-width:580px;height:auto} .pv-trend-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0} .pv-trend-kpis strong{display:block;font-size:23px;margin-top:6px} </style>
     <style>
       #incentivosPage .inc-hero {
@@ -2782,7 +2782,8 @@
         #incentivosPage .inc-entry-table input { width: 88px; font-size: 16px; }
       }
     </style>
-  </head>
+  <style>#inadPage .buyer-summary{grid-template-columns:repeat(3,minmax(0,1fr))}#inadPage .buyer-summary .value{font-size:clamp(16px,2.4vw,26px);overflow-wrap:anywhere}#inadPage .buyer-table{min-width:740px}#inadPage .buyer-table th{background:#344a69;color:white}#inadPage .buyer-table th button{color:inherit}#inadPage .buyer-table td:nth-child(6){text-align:center;font-weight:bold}#inadPage .inad-a{background:#fef3c7;color:#a16207}#inadPage .inad-b{background:#ffedd5;color:#c2410c}#inadPage .inad-c{background:#fee2e2;color:#b91c1c}#inadPage .inad-d{background:#991b1b;color:white}@media(max-width:800px){#inadPage .buyer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#inadPage .buyer-summary .item{padding:12px}#inadPage .buyer-summary .item:nth-child(2){grid-column:1/-1;grid-row:2}}</style>
+</head>
 
   <body class="menu-collapsed">
     <div
@@ -2887,6 +2888,7 @@
           <button class="nav-item" id="navGiro" type="button">
             🧊 Giro de Equipamentos
           </button>
+          <button class="nav-item" id="navInad" type="button">💰 PDVs Inadimplentes</button>
           <button class="nav-item" id="navVas" type="button"><svg class="vas-icon" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(12,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(39,0)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(66,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g></svg> Giro Vasilhame</button>
           <button class="nav-item" id="navRemuneracao" type="button">
             📊 Painel Remuneração Variável
@@ -2991,6 +2993,7 @@
                   Acessar Giro
                 </button>
               </article>
+              <article class="card"><div class="emoji">💰</div><h3>PDVs Inadimplentes</h3><p>Consulte os clientes inadimplentes, valores pendentes e dias de atraso por setor e rota de visita.</p><span class="status">DISPONÍVEL</span><button id="openInadCard" class="primary" type="button">Acessar Inadimplentes</button></article>
               <article class="card">
                 <div class="emoji"><svg class="vas-icon" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(12,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(39,0)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(66,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g></svg></div><h3>Giro Vasilhame</h3><p>Acompanhamento de vasilhames e gaps por cliente.</p><span class="status">DISPONÍVEL</span><button id="openVasCard" class="primary" type="button">Acessar Giro Vasilhame</button></article><article class="card"><div class="emoji">📋</div>
                 <h3>Gestão de Tarefas Diárias</h3>
@@ -3145,6 +3148,7 @@
             </div>
           </section>
 
+          <section id="inadPage" class="hidden"><h1 class="page-title">PDVs Inadimplentes</h1><div id="inadRoot"></div></section>
           <section id="vasPage" class="hidden"><h1 class="page-title">Giro Vasilhame</h1><div id="vasRoot"></div></section>
           <section id="giroPage" class="hidden">
             <h1 class="page-title">Giro de Equipamentos</h1>
@@ -3478,7 +3482,8 @@
                 A base anterior é preservada se a importação falhar.
               </p>
             </div>
-            <div class="panel import-panel"><h2 style="margin-top: 0; font-size: 20px">Importar Giro Vasilhame</h2><p class="hint">Selecione o Excel (.xlsx ou .xlsm). A aba <b>Planilha2</b> substituirá a base atual após validação.</p><input id="vasFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="vasPreview" class="message hidden" role="status"></div><div id="vasProgress" class="import-progress hidden"><progress id="vasBar" max="100" value="0"></progress><span id="vasStep" class="hint"></span></div><p class="import-history">A base anterior é preservada se a importação falhar.</p></div>
+            <div class="panel import-panel"><h2 style="margin-top:0;font-size:20px">Importar PDVs Inadimplentes</h2><p class="hint">Selecione o Excel. A aba <b>PLANIFICADOR</b> substituirá a base atual após validação.</p><input id="inadFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="inadPreview" class="message hidden" role="status"></div><div id="inadProgress" class="import-progress hidden"><progress id="inadBar" max="100" value="0"></progress><span id="inadStep" class="hint"></span></div><p class="import-history">A base anterior é preservada se a importação falhar.</p></div>
+            <div class="panel import-panel"><h2 style="margin-top: 0; font-size: 20px">Importar Giro Vasilhame</h2><p class="hint">Selecione o Excel (.xlsx ou .xlsm). A aba com os cabeçalhos do novo Giro Vasilhame substituirá a base atual após validação.</p><input id="vasFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="vasPreview" class="message hidden" role="status"></div><div id="vasProgress" class="import-progress hidden"><progress id="vasBar" max="100" value="0"></progress><span id="vasStep" class="hint"></span></div><p class="import-history">A base anterior é preservada se a importação falhar.</p></div>
           </section>
         </div>
       </main>
@@ -3827,7 +3832,11 @@
       }
 
       function showPage(page) {
+        if(page==="inadPage" && currentUser?.perfil!=="admin") return;
         if(page!=="vasPage") vasReset();
+        if(page!=="inadPage") inadReset();
+        if(page!=="adminPage") inadImportReset();
+        $("navInad").classList.toggle("active",page==="inadPage");
         if(page!=="adminPage") vasImportReset();
         $("navVas").classList.toggle("active",page==="vasPage");
         if (page === "ferPage" && currentUser?.perfil !== "admin") return;
@@ -3850,6 +3859,7 @@
           "remuneracaoPage",
           "giroPage",
           "vasPage",
+          "inadPage",
           "tarefasPage",
           "incentivosPage",
           "pvPage",
@@ -3874,6 +3884,7 @@
       }
 
       function showLogin() {
+        inadReset(); inadImportReset();
         vasImportReset();
         buyerSort=null;giroSort=null;sortLabels();
         pvReset();
@@ -5135,7 +5146,7 @@
       };
       // Impede que o RN perca alterações ao navegar pelos demais módulos.
       for (const id of [
-        "navVas", "openVasCard",
+        "navVas", "openVasCard", "navInad", "openInadCard",
         "navInicio",
         "navCompradores",
         "navGiro",
@@ -5247,6 +5258,7 @@
       function setVisits(id, values) {
         for (const o of $(id).options) o.selected = values.includes(o.value);
         renderVisitPicker(id);
+        if (id === "inadVisit") { inadPage=1; inadRender(); }
       }
       function renderVisitPicker(id) {
         const select = $(id),
@@ -5280,6 +5292,7 @@
           add(o.textContent, o.selected, (v) => {
             o.selected = v;
             renderVisitPicker(id);
+            if (id === "inadVisit") { inadPage=1; inadRender(); }
           });
         const clear = document.createElement("button");
         clear.type = "button";
@@ -5297,9 +5310,9 @@
         panel.append(done);
       }
       document.addEventListener("click", (e) => {
-        for (const id of ["buyerVisit", "giroVisita"]) {
+        for (const id of ["buyerVisit", "giroVisita", "inadVisit"]) {
           const p = $(id + "Picker");
-          if (p.open && !p.contains(e.target)) p.open = false;
+          if (p?.open && !p.contains(e.target)) p.open = false;
         }
       });
       const BUYER_NO_VISIT = "__SEM_VISITA__";
@@ -9120,7 +9133,7 @@ el.innerHTML=`<div class="pv-trend-kpis"><div class="td-stat"><small>Último mê
       $('navPV').onclick=$('openPVCard').onclick=pvOpen;
 
       let ferContext = null, ferChecking = false, ferBusy = false;
-      const ferIds = ['navVas','openVasCard','navCompradores','navRemuneracao','navGiro','navTarefas','navIncentivos','navPV','openCompradoresCard','openRemuneracaoCard','openGiroCard','openTarefasCard','openIncentivosCard','openPVCard'];
+      const ferIds = ['navInad','openInadCard','navVas','openVasCard','navCompradores','navRemuneracao','navGiro','navTarefas','navIncentivos','navPV','openCompradoresCard','openRemuneracaoCard','openGiroCard','openTarefasCard','openIncentivosCard','openPVCard'];
       const ferBlocked = () => currentUser?.perfil === 'rn' && currentUser.tipo_rn === 'ferista' && !ferContext;
       async function ferRpc(name,args={}) { const {data,error}=await supabase.rpc('portal_ferista_'+name,args); if(error) throw Error(error.message); return data; }
       function syncRnType(){ const rn=$('userRole').value==='rn'; $('rnTypeField').classList.toggle('hidden',!rn); $('userSectors').disabled=rn&&$('rnType').value==='ferista'; }
@@ -9134,8 +9147,10 @@ el.innerHTML=`<div class="pv-trend-kpis"><div class="td-stat"><small>Último mê
         $('ferBanner').classList.toggle('hidden',!fer);
         if(fer){ $('ferBanner').textContent=ferContext ? `RN Ferista · Setor ${ferContext.setor} · Titular: ${ferContext.titular_nome} · ${ferReason(ferContext.motivo)} · ${ferDate(ferContext.data_inicio)} até ${ferDate(ferContext.data_fim)}` : 'RN Ferista — Nenhuma rota atribuída. Aguarde a atribuição pelo administrador.'; }
         for(const id of ferIds) {
-          const el=$(id); el.disabled=!!ferBlocked() || (id.includes('Incentivos')&&!incModuleAllowed());
-          if(id.startsWith('open')) {const status=el.closest('.card')?.querySelector('.status');if(status)status.textContent=ferBlocked()?'SEM ROTA':id.includes('Incentivos')&&!incModuleAllowed()?'EM DESENVOLVIMENTO':'DISPONÍVEL';}
+          const el=$(id); el.disabled=!!ferBlocked() || (id.includes('Incentivos')&&!incModuleAllowed()) || (id.includes('Inad')&&!admin);
+          if(id==='navInad') el.textContent=admin?'💰 PDVs Inadimplentes':'💰 PDVs Inadimplentes (em desenvolvimento)';
+          if(id==='openInadCard') el.textContent=admin?'Acessar Inadimplentes':'Em breve';
+          if(id.startsWith('open')) {const status=el.closest('.card')?.querySelector('.status');if(status)status.textContent=id==='openInadCard'&&!admin?'EM DESENVOLVIMENTO':ferBlocked()?'SEM ROTA':id.includes('Incentivos')&&!incModuleAllowed()?'EM DESENVOLVIMENTO':'DISPONÍVEL';}
         }
       }
       async function ferCheck(){
@@ -9174,21 +9189,54 @@ function sortLabels(){ $('sortDebt').textContent='Valor Inad. '+(buyerSort===nul
 $('sortDebt').onclick=()=>{buyerSort=buyerSort===null?false:!buyerSort;buyerPage=1;sortLabels();loadBuyers();};
 for(const [id,k] of [['sortSopi','gap_sopi'],['sortVisa','gap_visa']])$(id).onclick=()=>{giroSort={campo:k,asc:giroSort?.campo===k?!giroSort.asc:false};giroPage=1;sortLabels();loadGiro();};
 let vasEpoch=0,vasRows=[],vasSort={campo:null,asc:false},vasPage=1,vasDraft=null;
-const vasCols=[['setor','RN'],['cliente','CLIENTE'],['fantasia','FANTASIA'],['cidade','CIDADE'],['inteira_tt','INTEIRA TT'],['gap_inteira','GAP INTEIRA'],['litro_tt','LITRO TT'],['gap_litro','GAP LITRO'],['litrinho_tt','LITRINHO TT'],['gap_litrinho','GAP LITRINHO'],['gap_total','GAP TOTAL']];
+const vasCols=[['setor','RN'],['cliente','CLIENTE'],['fantasia','FANTASIA'],['cidade','CIDADE'],['inteira_tt','INTEIRA TT'],['vendas_inteira','VENDAS CX'],['gap_inteira','GAP INTEIRA'],['litro_tt','LITRO TT'],['vendas_litro','VENDAS CX'],['gap_litro','GAP LITRO'],['litrinho_tt','LITRINHO TT'],['vendas_litrinho','VENDAS CX'],['gap_litrinho','GAP LITRINHO']];
 function vasReset(){vasEpoch++;vasRows=[];$('vasRoot').replaceChildren();}
 async function vasRpc(n,args={}){const {data,error}=await supabase.rpc('portal_giro_vasilhame_'+n,args);if(error)throw Error(error.message);return data;}
-async function vasOpen(){if(!currentUser||ferBlocked())return;vasReset();showPage('vasPage');vasSort={campo:null,asc:false};vasPage=1;$('vasRoot').innerHTML=`<div class="panel"><div id="vasMsg" class="hint" role="status"></div><div class="buyer-filters"><select id="vasSala" aria-label="Sala"></select><select id="vasSetor" aria-label="Setor"></select><input type="search" id="vasBusca" placeholder="Código ou fantasia do cliente"><button class="secondary" id="vasClear">Limpar filtros</button><button class="secondary" id="vasRefresh">Atualizar</button></div><div class="buyer-summary" id="vasSummary"></div><div class="buyer-table-wrap"><table class="buyer-table"><thead><tr id="vasHead"></tr></thead><tbody id="vasBody"></tbody></table></div><div class="pagination"><button class="secondary" id="vasPrev">Anterior</button><span id="vasCount"></span><button class="secondary" id="vasNext">Próxima</button></div></div>`;
-$('vasSala').onchange=()=>{vasSetores();vasPage=1;vasRender();};$('vasSetor').onchange=$('vasBusca').oninput=()=>{vasPage=1;vasRender();};$('vasClear').onclick=()=>{$('vasSala').selectedIndex=0;vasSetores();$('vasBusca').value='';vasSort={campo:null,asc:false};vasPage=1;vasRender();};$('vasRefresh').onclick=vasOpen;$('vasPrev').onclick=()=>{vasPage--;vasRender();};$('vasNext').onclick=()=>{vasPage++;vasRender();};const e=vasEpoch,owner=currentUser.id,ok=()=>e===vasEpoch&&currentUser?.id===owner;try{$('vasMsg').textContent='Carregando...';const rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabase.from('portal_giro_vasilhame').select('id,sala,'+vasCols.map(c=>c[0]).join(',')).order('id').range(offset,offset+499);if(!ok())return;if(error)throw Error(error.message);rows.push(...data);if(data.length<500)break;}vasRows=rows;const salas=[...new Set(rows.map(r=>r.sala))].sort();$('vasSala').innerHTML=(salas.length!==1?'<option value="">Todas as salas</option>':'')+salas.map(s=>`<option value="${tdEsc(s)}">Sala ${tdEsc(s)} — ${s==='6'?'Roney':'Deomar'}</option>`).join('');vasSetores();$('vasMsg').textContent='';vasRender();}catch(e){if(ok())$('vasMsg').textContent=e.message;}}
+async function vasOpen(){if(!currentUser||ferBlocked())return;vasReset();showPage('vasPage');vasSort={campo:null,asc:false};vasPage=1;$('vasRoot').innerHTML=`<div class="panel"><div id="vasMsg" class="hint" role="status"></div><div class="buyer-filters"><select id="vasSala" aria-label="Sala"></select><select id="vasSetor" aria-label="Setor"></select><input type="search" id="vasBusca" placeholder="Código ou fantasia do cliente"><button class="secondary" id="vasClear">Limpar filtros</button><button class="secondary" id="vasRefresh">Atualizar</button></div><div class="buyer-summary" id="vasSummary"></div><div class="buyer-table-wrap"><table class="buyer-table"><thead><tr class="vas-group"><th colspan="4">IDENTIFICAÇÃO DO PDV</th><th colspan="3">INTEIRA</th><th colspan="3">LITRO</th><th colspan="3">LITRINHO</th></tr><tr id="vasHead"></tr></thead><tbody id="vasBody"></tbody></table></div><div class="pagination"><button class="secondary" id="vasPrev">Anterior</button><span id="vasCount"></span><button class="secondary" id="vasNext">Próxima</button></div></div>`;
+$('vasSala').onchange=()=>{vasSetores();vasPage=1;vasRender();};$('vasSetor').onchange=$('vasBusca').oninput=()=>{vasPage=1;vasRender();};$('vasClear').onclick=()=>{$('vasSala').selectedIndex=0;vasSetores();$('vasBusca').value='';vasSort={campo:null,asc:false};vasPage=1;vasRender();};$('vasRefresh').onclick=vasOpen;$('vasPrev').onclick=()=>{vasPage--;vasRender();};$('vasNext').onclick=()=>{vasPage++;vasRender();};const e=vasEpoch,owner=currentUser.id,ok=()=>e===vasEpoch&&currentUser?.id===owner;try{$('vasMsg').textContent='Carregando...';const rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabase.from('portal_giro_vasilhame').select('id,sala,'+vasCols.map(c=>c[0]).join(',')).order('id').range(offset,offset+499);if(!ok())return;if(error)throw Error(error.message);rows.push(...data);if(data.length<500)break;}vasRows=rows;const salas=[...new Set(rows.map(r=>r.sala))].sort();$('vasSala').innerHTML=(salas.length!==1?'<option value="">Todas as salas</option>':'')+salas.map(s=>`<option value="${tdEsc(s)}">${s==='tratamento'?'Tratamento':`Sala ${tdEsc(s)} — ${s==='6'?'Roney':'Deomar'}`}</option>`).join('');vasSetores();$('vasMsg').textContent='';vasRender();}catch(e){if(ok())$('vasMsg').textContent=e.message;}}
 function vasSetores(){const sala=$('vasSala').value,ss=[...new Set(vasRows.filter(r=>!sala||r.sala===sala).map(r=>r.setor))].sort((a,b)=>Number(a)-Number(b));$('vasSetor').innerHTML=(ss.length!==1?'<option value="">Todos os setores</option>':'')+ss.map(s=>`<option>${tdEsc(s)}</option>`).join('');}
-function vasRender(){if(!$('vasHead'))return;const sala=$('vasSala').value,setor=$('vasSetor').value,q=$('vasBusca').value.trim().toLowerCase();const rows=vasRows.filter(r=>(!sala||r.sala===sala)&&(!setor||r.setor===setor)&&(!q||String(r.cliente).toLowerCase().includes(q)||r.fantasia.toLowerCase().includes(q)));if(vasSort.campo)rows.sort((a,b)=>(vasSort.asc?1:-1)*(Number(a[vasSort.campo])-Number(b[vasSort.campo]))||Number(a.id)-Number(b.id));const gaps=['gap_total','gap_inteira','gap_litro','gap_litrinho'];$('vasSummary').innerHTML=gaps.map(k=>`<div class="item"><div class="name">${vasCols.find(c=>c[0]===k)[1]}</div><div class="value">${pvNum(rows.reduce((a,r)=>a+Number(r[k]),0))}</div></div>`).join('');$('vasHead').innerHTML=vasCols.map(([k,l])=>`<th>${gaps.includes(k)?`<button class="sort-head" data-vas-sort="${k}">${l} ${vasSort.campo===k?(vasSort.asc?'↑':'↓'):'↕'}</button>`:l}</th>`).join('');$('vasHead').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.vasSort;vasSort={campo:k,asc:vasSort.campo===k?!vasSort.asc:false};vasPage=1;vasRender();});const pages=Math.max(1,Math.ceil(rows.length/150));vasPage=Math.min(pages,Math.max(1,vasPage));$('vasBody').innerHTML=rows.slice((vasPage-1)*150,vasPage*150).map(r=>'<tr>'+vasCols.map(([k],i)=>`<td class="${gaps.includes(k)&&Number(r[k])>0?'vas-gap':''}">${i<4?tdEsc(r[k]??''):pvNum(r[k])}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="11" class="empty">Nenhum registro encontrado.</td></tr>';$('vasCount').textContent=`Página ${vasPage} de ${pages}`;$('vasPrev').disabled=vasPage<=1;$('vasNext').disabled=vasPage>=pages;}
-function vasParseSheet(XLSX,s){const expected=['ÁREA','RN','CLIENTE','FANTASIA','INTEIRA TT','GAP INTEIRA','LITRO TT','GAP LITRO','LITRINHO TT','GAP LITRINHO'];const val=(r,c)=>s[XLSX.utils.encode_cell({r,c})];const txt=(r,c)=>String(val(r,c)?.v??'').trim();if(expected.some((x,i)=>txt(1,i+1).toUpperCase()!==x)||txt(1,14).toUpperCase()!=='CIDADE')throw Error('Layout inválido na aba Planilha2.');const rows=[];const end=XLSX.utils.decode_range(s['!ref']).e.r;for(let r=2;r<=end;r++){if(!Array.from({length:14},(_,i)=>txt(r,i+1)).some(Boolean))continue;const sala=txt(r,1),setor=txt(r,2),cliente=txt(r,3),fantasia=txt(r,4);if(!['61','71'].includes(sala)||!new RegExp('^'+sala[0]+'(1[1-9]|2[0-2])$').test(setor)||!cliente||!fantasia)throw Error('Identificação inválida na linha '+(r+1));const o={sala,setor,cliente,fantasia,cidade:txt(r,14)};['inteira_tt','gap_inteira','litro_tt','gap_litro','litrinho_tt','gap_litrinho'].forEach((k,i)=>{const c=val(r,i+5);if(!c||c.t==='e'||typeof c.v!=='number'||!Number.isFinite(c.v))throw Error('Valor inválido na linha '+(r+1)+' — '+k);o[k]=c.v;});rows.push(o);}if(!rows.length)throw Error('Planilha vazia.');return rows;}
+function vasRender(){if(!$('vasHead'))return;const sala=$('vasSala').value,setor=$('vasSetor').value,q=$('vasBusca').value.trim().toLowerCase();const rows=vasRows.filter(r=>(!sala||r.sala===sala)&&(!setor||r.setor===setor)&&(!q||String(r.cliente).toLowerCase().includes(q)||r.fantasia.toLowerCase().includes(q)));if(vasSort.campo)rows.sort((a,b)=>(vasSort.asc?1:-1)*(Number(a[vasSort.campo])-Number(b[vasSort.campo]))||Number(a.id)-Number(b.id));const gaps=['gap_inteira','gap_litro','gap_litrinho'];$('vasSummary').innerHTML=gaps.map(k=>`<div class="item"><div class="name">${vasCols.find(c=>c[0]===k)[1]}</div><div class="value">${pvNum(rows.reduce((a,r)=>a+Number(r[k]),0))}</div></div>`).join('');$('vasHead').innerHTML=vasCols.map(([k,l])=>`<th>${gaps.includes(k)?`<button class="sort-head" data-vas-sort="${k}">${l} ${vasSort.campo===k?(vasSort.asc?'↑':'↓'):'↕'}</button>`:l}</th>`).join('');$('vasHead').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.vasSort;vasSort={campo:k,asc:vasSort.campo===k?!vasSort.asc:false};vasPage=1;vasRender();});const pages=Math.max(1,Math.ceil(rows.length/150));vasPage=Math.min(pages,Math.max(1,vasPage));$('vasBody').innerHTML=rows.slice((vasPage-1)*150,vasPage*150).map(r=>'<tr>'+vasCols.map(([k],i)=>`<td class="${gaps.includes(k)&&Number(r[k])>0?'vas-gap':''}">${i<4?tdEsc(r[k]??''):r[k]==null?'—':pvNum(r[k])}</td>`).join('')+'</tr>').join('')||'<tr><td colspan="13" class="empty">Nenhum registro encontrado.</td></tr>';$('vasCount').textContent=`Página ${vasPage} de ${pages}`;$('vasPrev').disabled=vasPage<=1;$('vasNext').disabled=vasPage>=pages;}
+function vasParseSheet(XLSX,w){
+ const expected=['ÁREA','RN','CLIENTE','FANTASIA','INTEIRA TT','VENDAS CX','GAP INTEIRA','LITRO TT','VENDAS CX','GAP LITRO','LITRINHO TT','VENDAS CX','GAP LITRINHO','COMODATO','VENDAS CX','GAP CERV RGB','CIDADE'];
+ const val=(s,r,c)=>s[XLSX.utils.encode_cell({r,c})];
+ const txt=(s,r,c)=>String(val(s,r,c)?.v??'').trim();
+ const matches=[];
+ for(const name of w.SheetNames){const s=w.Sheets[name];if(!s?.['!ref'])continue;for(let r=0;r<=Math.min(19,XLSX.utils.decode_range(s['!ref']).e.r);r++){if(expected.every((x,i)=>txt(s,r,i+1).toUpperCase()===x))matches.push({s,r});}}
+ if(matches.length!==1)throw Error('É necessária exatamente uma aba com o novo layout do Giro Vasilhame.');
+ const {s,r:header}=matches[0],rows=[],ignored=[];
+ const end=XLSX.utils.decode_range(s['!ref']).e.r;
+ for(let r=header+1;r<=end;r++){
+ if(!Array.from({length:17},(_,i)=>txt(s,r,i+1)).some(Boolean))continue;
+ const sala=txt(s,r,1),setor=txt(s,r,2),cliente=txt(s,r,3),fantasia=txt(s,r,4);
+ if(val(s,r,1)?.t==='e'&&val(s,r,2)?.t==='e'&&val(s,r,1).v===42&&val(s,r,2).v===42){ignored.push(r+1);continue;}
+ if(!['61','71','99'].includes(sala)||!(sala==='99'?/^[0-9]{1,9}$/.test(setor):new RegExp('^'+sala[0]+'(1[1-9]|2[0-2])$').test(setor))||!cliente||!fantasia)throw Error('Identificação inválida na linha '+(r+1));
+ const o={sala,setor,cliente,fantasia,cidade:txt(s,r,17)};
+ ['inteira_tt','vendas_inteira','gap_inteira','litro_tt','vendas_litro','gap_litro','litrinho_tt','vendas_litrinho','gap_litrinho'].forEach((k,i)=>{const c=val(s,r,i+5);if(!c||c.t==='e'||typeof c.v!=='number'||!Number.isFinite(c.v))throw Error('Valor inválido na linha '+(r+1)+' — '+k);o[k]=c.v;});rows.push(o);
+ }if(!rows.length)throw Error('Planilha vazia.');return {rows,ignored};
+}
 let vasImportEpoch=0;
 function vasProgress(label,pct){$('vasProgress').classList.remove('hidden');$('vasBar').value=pct;$('vasStep').textContent=label;}
 function vasImportReset(){vasImportEpoch++;vasDraft=null;$('vasFile').value='';$('vasFile').disabled=false;message('vasPreview','');$('vasProgress').classList.add('hidden');}
-async function vasRead(){if(currentUser?.perfil!=='admin')return;const e=++vasImportEpoch,file=$('vasFile').files[0];vasDraft=null;if(!file)return;$('vasFile').disabled=true;message('vasPreview','');vasProgress('Lendo planilha...',10);let worker,url;try{const code=`onmessage=e=>{try{importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');const w=XLSX.read(e.data,{type:'array',sheets:['Planilha2']});if(!w.Sheets.Planilha2)throw Error('Aba Planilha2 não encontrada.');postMessage({rows:(${vasParseSheet.toString()})(XLSX,w.Sheets.Planilha2)});}catch(err){postMessage({error:err.message});}}`;url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(url);const buf=await file.arrayBuffer();const rows=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Tempo de leitura excedido.')),120000);worker.onmessage=x=>{clearTimeout(timer);x.data.error?reject(Error(x.data.error)):resolve(x.data.rows);};worker.onerror=()=>{clearTimeout(timer);reject(Error('Falha ao ler Excel.'));};worker.postMessage(buf,[buf]);});if(e!==vasImportEpoch||$('vasFile').files[0]!==file)return;vasDraft={file:file.name,rows};vasProgress(`${rows.length} registros válidos. Enviando ao Supabase...`,70);await vasPublish();}catch(err){if(e===vasImportEpoch&&$('vasFile').files[0]===file){message('vasPreview',err.message);$('vasProgress').classList.add('hidden');}}finally{worker?.terminate();if(url)URL.revokeObjectURL(url);if(e===vasImportEpoch){$('vasFile').disabled=false;$('vasFile').value='';}}}
-async function vasPublish(){if(!vasDraft||currentUser?.perfil!=='admin')return;const e=vasImportEpoch,d=vasDraft;$('vasFile').disabled=true;try{const r=await vasRpc('importar',{p_arquivo:d.file,p_registros:d.rows});if(e!==vasImportEpoch)return;vasImportReset();vasProgress('Importação concluída!',100);message('vasPreview',r.mensagem||'Importação concluída.','success');}catch(err){if(e===vasImportEpoch){message('vasPreview',err.message);$('vasProgress').classList.add('hidden');$('vasFile').value='';$('vasFile').disabled=false;}}}
+async function vasRead(){if(currentUser?.perfil!=='admin')return;const e=++vasImportEpoch,file=$('vasFile').files[0];vasDraft=null;if(!file)return;$('vasFile').disabled=true;message('vasPreview','');vasProgress('Lendo planilha...',10);let worker,url;try{const code=`onmessage=e=>{try{importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');const w=XLSX.read(e.data,{type:'array'});postMessage((${vasParseSheet.toString()})(XLSX,w));}catch(err){postMessage({error:err.message});}}`;url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(url);const buf=await file.arrayBuffer();const {rows,ignored}=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Tempo de leitura excedido.')),120000);worker.onmessage=x=>{clearTimeout(timer);x.data.error?reject(Error(x.data.error)):resolve(x.data);};worker.onerror=()=>{clearTimeout(timer);reject(Error('Falha ao ler Excel.'));};worker.postMessage(buf,[buf]);});if(e!==vasImportEpoch||$('vasFile').files[0]!==file)return;vasDraft={file:file.name,rows,ignored};vasProgress(`${rows.length} registros válidos. Enviando ao Supabase...`,70);await vasPublish();}catch(err){if(e===vasImportEpoch&&$('vasFile').files[0]===file){message('vasPreview',err.message);$('vasProgress').classList.add('hidden');}}finally{worker?.terminate();if(url)URL.revokeObjectURL(url);if(e===vasImportEpoch){$('vasFile').disabled=false;$('vasFile').value='';}}}
+async function vasPublish(){if(!vasDraft||currentUser?.perfil!=='admin')return;const e=vasImportEpoch,d=vasDraft;$('vasFile').disabled=true;try{const r=await vasRpc('importar',{p_arquivo:d.file,p_registros:d.rows});if(e!==vasImportEpoch)return;vasImportReset();vasProgress('Importação concluída!',100);message('vasPreview',`${r.registros_importados} registros importados com sucesso.${d.ignored.length?' '+d.ignored.length+' linhas ignoradas por Área e RN #N/A: '+d.ignored.join(', ')+'.':''}`,'success');}catch(err){if(e===vasImportEpoch){message('vasPreview',err.message);$('vasProgress').classList.add('hidden');$('vasFile').value='';$('vasFile').disabled=false;}}}
 $('vasFile').onchange=vasRead;
 $('navVas').onclick=$('openVasCard').onclick=vasOpen;
+
+let inadEpoch=0,inadRows=[],inadPage=1,inadSort=null,inadImportEpoch=0;
+const inadCols=[['setor','RN'],['cliente','CLIENTE'],['nome','NOME'],['cidade','CIDADE'],['visita','VISITA'],['dias','DIAS'],['valor_pendente','VALOR PENDENTE']];
+const inadMoney=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function inadReset(){inadEpoch++;inadRows=[];$('inadRoot').replaceChildren();}
+function inadOptions(id,values,label,all){$(id).innerHTML='<option value="">'+all+'</option>'+values.map(v=>`<option value="${tdEsc(v)}">${tdEsc(label(v))}</option>`).join('');}
+function inadSetores(){const sala=$('inadSala').value;inadOptions('inadSetor',[...new Set(inadRows.filter(r=>!sala||r.sala===sala).map(r=>r.setor))].sort((a,b)=>Number(a)-Number(b)),v=>v,'Todos os setores');inadVisitas();}
+function inadVisitas(){const sala=$('inadSala').value,setor=$('inadSetor').value,select=$('inadVisit'),previous=selectedVisits('inadVisit');const scoped=inadRows.filter(r=>(!sala||r.sala===sala)&&(!setor||r.setor===setor));const visits=[...new Set(scoped.filter(r=>String(r.visita??'').trim()).map(r=>r.visita))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));const missing=scoped.filter(r=>!String(r.visita??'').trim()).length;select.replaceChildren(new Option('Todas as visitas',''));for(const v of visits)select.add(new Option(v,v));if(missing)select.add(new Option(`Sem visita (${missing.toLocaleString('pt-BR')})`,BUYER_NO_VISIT));setVisits('inadVisit',previous);}
+async function inadOpen(){if(currentUser?.perfil!=='admin'||ferBlocked())return;inadReset();showPage('inadPage');inadPage=1;inadSort=null;const owner=currentUser.id,e=inadEpoch,ok=()=>e===inadEpoch&&currentUser?.id===owner;$('inadRoot').innerHTML=`<div class="panel"><div id="inadMsg" class="hint" role="status">Carregando...</div><div class="buyer-filters"><select id="inadSala" aria-label="Sala"></select><select id="inadSetor" aria-label="Setor"></select><input id="inadBusca" type="search" placeholder="Código ou nome do cliente"><details class="visit-picker" id="inadVisitPicker"><summary>Todas as visitas</summary><select multiple hidden id="inadVisit" aria-label="Dia de visita"><option value="">Todas as visitas</option></select><div class="visit-options"></div></details><button id="inadClear" class="secondary">Limpar filtros</button><button id="inadRefresh" class="secondary">Atualizar</button></div><div class="buyer-summary" id="inadSummary"></div><div class="buyer-table-wrap"><table class="buyer-table"><thead><tr id="inadHead"></tr></thead><tbody id="inadBody"></tbody></table></div><div class="pagination"><button id="inadPrev" class="secondary">Anterior</button><span id="inadCount"></span><button id="inadNext" class="secondary">Próxima</button></div></div>`;
+$('inadSala').onchange=()=>{inadSetores();inadPage=1;inadRender();};$('inadSetor').onchange=()=>{inadVisitas();inadPage=1;inadRender();};$('inadBusca').oninput=()=>{inadPage=1;inadRender();};$('inadClear').onclick=()=>{$('inadSala').value='';inadSetores();$('inadBusca').value='';setVisits('inadVisit',[]);$('inadVisitPicker').open=false;inadSort=null;inadPage=1;inadRender();};$('inadRefresh').onclick=inadOpen;$('inadPrev').onclick=()=>{inadPage--;inadRender();};$('inadNext').onclick=()=>{inadPage++;inadRender();};try{const rows=[];for(let offset=0;;offset+=500){const {data,error}=await supabase.from('portal_inadimplentes').select('id,sala,'+inadCols.map(c=>c[0]).join(',')).order('id').range(offset,offset+499);if(!ok())return;if(error)throw Error(error.message);rows.push(...data);if(data.length<500)break;}inadRows=rows;inadOptions('inadSala',[...new Set(rows.map(r=>r.sala))].sort(),v=>v==='tratamento'?'Tratamento':`Sala ${v}`,'Todas as salas');inadSetores();$('inadMsg').textContent='';inadRender();}catch(err){if(ok())$('inadMsg').textContent=err.message;}}
+function inadRender(){if(!$('inadHead'))return;const sala=$('inadSala').value,setor=$('inadSetor').value,q=$('inadBusca').value.trim().toLowerCase(),vis=selectedVisits('inadVisit');const rows=inadRows.filter(r=>(!sala||r.sala===sala)&&(!setor||r.setor===setor)&&(!vis.length||vis.includes(String(r.visita??'').trim()?r.visita:BUYER_NO_VISIT))&&(!q||String(r.cliente).toLowerCase().includes(q)||r.nome.toLowerCase().includes(q)));if(inadSort)rows.sort((a,b)=>(inadSort.asc?1:-1)*(Number(a[inadSort.k])-Number(b[inadSort.k]))||Number(a.id)-Number(b.id));const cards=[['PDVs inadimplentes',new Set(rows.map(r=>r.cliente)).size],['Valor pendente',inadMoney(rows.reduce((a,r)=>a+Math.round(Number(r.valor_pendente)*100),0)/100)],['PDVs acima de 30 dias',new Set(rows.filter(r=>r.dias< -30).map(r=>r.cliente)).size]];$('inadSummary').innerHTML=cards.map(([l,v])=>`<div class="item"><div class="name">${l}</div><div class="value">${v}</div></div>`).join('');$('inadHead').innerHTML=inadCols.map(([k,l])=>`<th>${['dias','valor_pendente'].includes(k)?`<button class="sort-head" data-inad-sort="${k}">${l} ${inadSort?.k===k?(inadSort.asc?'↑':'↓'):'↕'}</button>`:l}</th>`).join('');$('inadHead').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.inadSort;inadSort={k,asc:inadSort?.k===k?!inadSort.asc:k==='dias'};inadPage=1;inadRender();});const pages=Math.max(1,Math.ceil(rows.length/150));inadPage=Math.max(1,Math.min(pages,inadPage));$('inadBody').innerHTML=rows.slice((inadPage-1)*150,inadPage*150).map(r=>'<tr>'+inadCols.map(([k])=>{const d=Number(r.dias),cl=k==='dias'?(d< -90?'inad-d':d< -30?'inad-c':d< -15?'inad-b':d<0?'inad-a':''):k==='valor_pendente'?'money':k==='visita'&&!String(r.visita??'').trim()?'buyer-missing-visit':'';return `<td class="${cl}">${k==='valor_pendente'?inadMoney(r[k]):k==='visita'&&!String(r.visita??'').trim()?'Sem visita':tdEsc(r[k]??'')}</td>`;}).join('')+'</tr>').join('')||'<tr><td colspan="7" class="empty">Nenhum registro encontrado.</td></tr>';$('inadCount').textContent=`Página ${inadPage} de ${pages}`;$('inadPrev').disabled=inadPage<=1;$('inadNext').disabled=inadPage>=pages;}
+function inadParseSheet(XLSX,s){const cell=(r,c)=>s[XLSX.utils.encode_cell({r,c})],txt=(r,c)=>String(cell(r,c)?.v??'').trim();const expected=['CLIENTE','NOME','CIDADE','SALA','VENDEDOR','DIAS','VALORPENDENTE','AGING','VISITA'];if(expected.some((v,i)=>txt(3,i+3).toUpperCase()!==v))throw Error('Layout inválido na aba PLANIFICADOR (linha 4).');const rows=[];const end=XLSX.utils.decode_range(s['!ref']).e.r;for(let r=4;r<=end;r++){const cliente=txt(r,3),nome=txt(r,4),setor=txt(r,7),sala=txt(r,6),dias=cell(r,8),valor=cell(r,9);if(['','0','(vazio)','total geral'].includes(cliente.toLowerCase())&&!nome&&(!valor||valor.v===0))continue;if(!/^\d+$/.test(cliente)||!nome||!/^\d{1,9}$/.test(setor)||!Number.isInteger(dias?.v)||typeof valor?.v!=='number'||!Number.isFinite(valor.v)||[3,4,5,6,7,8,9,11].some(c=>cell(r,c)?.t==='e')||(Number(setor)>=611&&Number(setor)<=722&&!['6','7','61','71'].includes(sala)))throw Error('Registro inválido na linha '+(r+1));rows.push({cliente,nome,setor,sala,cidade:txt(r,5),visita:txt(r,11),dias:dias.v,valor_pendente:valor.v});}if(!rows.length)throw Error('Planilha vazia.');return rows;}
+function inadImportReset(){inadImportEpoch++;$('inadFile').value='';$('inadFile').disabled=false;message('inadPreview','');$('inadProgress').classList.add('hidden');}
+function inadProgress(t,n){$('inadProgress').classList.remove('hidden');$('inadStep').textContent=t;$('inadBar').value=n;}
+async function inadRead(){if(currentUser?.perfil!=='admin')return;const file=$('inadFile').files[0];if(!file)return;const e=++inadImportEpoch,owner=currentUser.id,ok=()=>e===inadImportEpoch&&currentUser?.id===owner;$('inadFile').disabled=true;message('inadPreview','');inadProgress('Lendo planilha...',10);let worker,url;try{const code=`onmessage=e=>{try{importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');const w=XLSX.read(e.data,{type:'array',sheets:['PLANIFICADOR']});if(!w.Sheets.PLANIFICADOR)throw Error('Aba PLANIFICADOR não encontrada.');postMessage({rows:(${inadParseSheet.toString()})(XLSX,w.Sheets.PLANIFICADOR)});}catch(err){postMessage({error:err.message});}}`;url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(url);const buf=await file.arrayBuffer();const rows=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Tempo de leitura excedido.')),120000);worker.onmessage=x=>{clearTimeout(timer);x.data.error?reject(Error(x.data.error)):resolve(x.data.rows);};worker.onerror=()=>{clearTimeout(timer);reject(Error('Falha ao ler Excel.'));};worker.postMessage(buf,[buf]);});if(!ok())return;inadProgress(`${rows.length} registros válidos. Enviando ao Supabase...`,70);const {data,error}=await supabase.rpc('portal_inadimplentes_importar',{p_arquivo:file.name,p_registros:rows});if(!ok())return;if(error)throw Error(error.message);inadProgress('Importação concluída!',100);message('inadPreview',`${data.registros_importados} registros importados com sucesso.`,'success');}catch(err){if(ok()){message('inadPreview',err.message);$('inadProgress').classList.add('hidden');}}finally{worker?.terminate();if(url)URL.revokeObjectURL(url);if(ok()){$('inadFile').disabled=false;$('inadFile').value='';}}}
+$('inadFile').onchange=inadRead;$('navInad').onclick=$('openInadCard').onclick=inadOpen;
 
       init();
     </script>
