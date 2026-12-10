@@ -2789,7 +2789,7 @@
       }
     </style>
   <style>#inadPage .buyer-summary{grid-template-columns:repeat(3,minmax(0,1fr))}#inadPage .buyer-summary .value{font-size:clamp(16px,2.4vw,26px);overflow-wrap:anywhere}#inadPage .buyer-table{min-width:740px}#inadPage .buyer-table th{background:#344a69;color:white}#inadPage .buyer-table th button{color:inherit}#inadPage .buyer-table td:nth-child(6){text-align:center;font-weight:bold}#inadPage .inad-a{background:#fef3c7;color:#a16207}#inadPage .inad-b{background:#ffedd5;color:#c2410c}#inadPage .inad-c{background:#fee2e2;color:#b91c1c}#inadPage .inad-d{background:#991b1b;color:white}@media(max-width:800px){#inadPage .buyer-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#inadPage .buyer-summary .item{padding:12px}#inadPage .buyer-summary .item:nth-child(2){grid-column:1/-1;grid-row:2}}</style>
-</head>
+<style>#pricePage{--price-head:#040a10}#pricePage[data-category=nab]{--price-head:#2ea877}#pricePage[data-category=marketplace]{--price-head:#cc3232}.price-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.price-tabs button[aria-pressed=true]{background:var(--price-head);color:white;border-color:var(--price-head)}.price-wrap{overflow-x:auto;margin:14px 0;max-width:100%}.price-table{border-collapse:collapse;width:100%;min-width:680px;font-size:12px}.price-table th,.price-table td{padding:8px;border:1px solid white;text-align:center}.price-table th{background:var(--price-head);color:white;font-weight:bold}.price-table td{background:#f2f2f2;color:#071421;font-weight:bold}.price-table td:nth-child(2){text-align:left;min-width:280px}.price-table td.price-missing{color:#b42318}.price-table td:last-child{white-space:nowrap}#pricePage[data-category=marketplace] .price-table{min-width:530px}@media(max-width:800px){.price-tabs{gap:5px}.price-tabs button{flex:1;padding:8px;font-size:12px}}</style></head>
 
   <body class="menu-collapsed">
     <div
@@ -2894,6 +2894,7 @@
           <button class="nav-item" id="navGiro" type="button">
             🧊 Giro de Equipamentos
           </button>
+          <button class="nav-item" id="navPrice" type="button">🏷️ Tabela de Preços</button>
           <button class="nav-item" id="navInad" type="button">💰 PDVs Inadimplentes</button>
           <button class="nav-item" id="navVas" type="button"><svg class="vas-icon" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(12,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(39,0)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(66,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g></svg> Giro Vasilhame</button>
           <button class="nav-item" id="navRemuneracao" type="button">
@@ -3000,6 +3001,7 @@
                   Acessar Giro
                 </button>
               </article>
+              <article class="card"><div class="emoji">🏷️</div><h3>Tabela de Preços</h3><p>Consulte os preços de Cerveja, NAB e Marketplace.</p><span class="status">EM DESENVOLVIMENTO</span><button id="openPriceCard" class="primary" type="button">Acessar Tabela de Preços</button></article>
               <article class="card"><div class="emoji">💰</div><h3>PDVs Inadimplentes</h3><p>Consulte os clientes inadimplentes, valores pendentes e dias de atraso por setor e rota de visita.</p><span class="status">DISPONÍVEL</span><button id="openInadCard" class="primary" type="button">Acessar Inadimplentes</button></article>
               <article class="card">
                 <div class="emoji"><svg class="vas-icon" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(12,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(39,0)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g><g transform="translate(66,9)"><path d="M7 12H17V32Q17 37 22 43V81Q22 86 17 86H7Q2 86 2 81V43Q7 37 7 32Z" fill="#237b38" stroke="#125127" stroke-width="1.5"/><path d="M9 15V32Q9 39 6 45V79" stroke="#8acb80" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="6" y="7" width="12" height="6" rx="1.5" fill="#b7c0c4"/></g></svg></div><h3>Giro Vasilhame</h3><p>Acompanhamento de vasilhames e gaps por cliente.</p><span class="status">DISPONÍVEL</span><button id="openVasCard" class="primary" type="button">Acessar Giro Vasilhame</button></article><article class="card"><div class="emoji">📋</div>
@@ -3155,6 +3157,7 @@
             </div>
           </section>
 
+          <section id="pricePage" class="hidden" data-category="cerveja"><h1 class="page-title">Tabela de Preços</h1><div class="panel"><div id="priceTabs" class="price-tabs"><button class="secondary" data-cat="cerveja">CERVEJA</button><button class="secondary" data-cat="nab">NAB</button><button class="secondary" data-cat="marketplace">MARKETPLACE</button></div><div class="buyer-filters"><select id="priceGroup" aria-label="Grupo"><option value="">Todos os grupos</option></select><input type="search" id="priceSearch" placeholder="Código, produto ou marca" aria-label="Pesquisar produto"><button class="secondary" id="priceClear">Limpar</button></div><p id="priceStatus" class="hint" role="status"></p><div id="priceBody"></div></div></section>
           <section id="inadPage" class="hidden"><h1 class="page-title">PDVs Inadimplentes</h1><div id="inadRoot"></div></section>
           <section id="vasPage" class="hidden"><h1 class="page-title">Giro Vasilhame</h1><div id="vasRoot"></div></section>
           <section id="giroPage" class="hidden">
@@ -3490,6 +3493,7 @@
                 A base anterior é preservada se a importação falhar.
               </p>
             </div>
+            <div class="panel import-panel"><h2 style="margin-top:0;font-size:20px">Importar Tabela de Preços</h2><p class="hint">Selecione o Excel com CERVEJA, NAB e MARKETPLACE. As três abas substituirão a base atual.</p><input id="priceFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="priceImportMsg" class="message hidden" role="status"></div><div id="priceProgress" class="import-progress hidden"><progress id="priceBar" max="100" value="0"></progress><span id="priceStep" class="hint"></span></div></div>
             <div class="panel import-panel"><h2 style="margin-top:0;font-size:20px">Importar PDVs Inadimplentes</h2><p class="hint">Selecione o Excel. A aba <b>PLANIFICADOR</b> substituirá a base atual após validação.</p><input id="inadFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="inadPreview" class="message hidden" role="status"></div><div id="inadProgress" class="import-progress hidden"><progress id="inadBar" max="100" value="0"></progress><span id="inadStep" class="hint"></span></div><p class="import-history">A base anterior é preservada se a importação falhar.</p></div>
             <div class="panel import-panel"><h2 style="margin-top: 0; font-size: 20px">Importar Giro Vasilhame</h2><p class="hint">Selecione o Excel (.xlsx ou .xlsm). A aba com os cabeçalhos do novo Giro Vasilhame substituirá a base atual após validação.</p><input id="vasFile" class="import-input" type="file" accept=".xlsx,.xlsm"><div id="vasPreview" class="message hidden" role="status"></div><div id="vasProgress" class="import-progress hidden"><progress id="vasBar" max="100" value="0"></progress><span id="vasStep" class="hint"></span></div><p class="import-history">A base anterior é preservada se a importação falhar.</p></div>
           </section>
@@ -3844,13 +3848,16 @@
         if (page === "adminPage" && currentUser?.perfil !== "admin") return;
         if (modulePages[page] && !moduleAllowed(modulePages[page])) return;
         if(page!=="vasPage") vasReset();
+        if(page!=="pricePage") priceReset();
+        if(page!=="adminPage") priceImportReset();
+        $("navPrice").classList.toggle("active",page==="pricePage");
         if(page!=="inadPage") inadReset();
         if(page!=="adminPage") inadImportReset();
         $("navInad").classList.toggle("active",page==="inadPage");
         if(page!=="adminPage") vasImportReset();
         $("navVas").classList.toggle("active",page==="vasPage");
         if (page === "ferPage" && currentUser?.perfil !== "admin") return;
-        if (ferBlocked() && page !== "homePage") return;
+        if (ferBlocked() && page !== "homePage" && page !== "pricePage") return;
         if(page!=="pvPage" && !$("pvPage").classList.contains("hidden")) pvReset();
         $("navPV").classList.toggle("active",page==="pvPage");
         if (page === "incentivosPage" && !incModuleAllowed()) return;
@@ -3870,6 +3877,7 @@
           "giroPage",
           "vasPage",
           "inadPage",
+          "pricePage",
           "tarefasPage",
           "incentivosPage",
           "pvPage",
@@ -3894,6 +3902,7 @@
       }
 
       function showLogin() {
+        priceReset(); priceImportReset();
         inadReset(); inadImportReset();
         vasImportReset();
         buyerSort=null;giroSort=null;sortLabels();
@@ -9252,19 +9261,19 @@ $('inadFile').onchange=inadRead;$('navInad').onclick=$('openInadCard').onclick=i
 
 
       // Controle centralizado de disponibilidade (interface, não substitui RLS).
-      const modulePages = {compradoresPage:'compradores',remuneracaoPage:'remuneracao',giroPage:'giro_equipamentos',vasPage:'giro_vasilhame',inadPage:'inadimplentes',tarefasPage:'tarefas_diarias',incentivosPage:'incentivos',pvPage:'painel_vendas'};
-      const moduleLinks = {compradores:['navCompradores','openCompradoresCard'],remuneracao:['navRemuneracao','openRemuneracaoCard'],giro_equipamentos:['navGiro','openGiroCard'],giro_vasilhame:['navVas','openVasCard'],inadimplentes:['navInad','openInadCard'],tarefas_diarias:['navTarefas','openTarefasCard'],incentivos:['navIncentivos','openIncentivosCard'],painel_vendas:['navPV','openPVCard'],anotacoes:['notesFab']};
+      const modulePages = {pricePage:'tabela_precos',compradoresPage:'compradores',remuneracaoPage:'remuneracao',giroPage:'giro_equipamentos',vasPage:'giro_vasilhame',inadPage:'inadimplentes',tarefasPage:'tarefas_diarias',incentivosPage:'incentivos',pvPage:'painel_vendas'};
+      const moduleLinks = {tabela_precos:['navPrice','openPriceCard'],compradores:['navCompradores','openCompradoresCard'],remuneracao:['navRemuneracao','openRemuneracaoCard'],giro_equipamentos:['navGiro','openGiroCard'],giro_vasilhame:['navVas','openVasCard'],inadimplentes:['navInad','openInadCard'],tarefas_diarias:['navTarefas','openTarefasCard'],incentivos:['navIncentivos','openIncentivosCard'],painel_vendas:['navPV','openPVCard'],anotacoes:['notesFab']};
       const moduleLabels = {disponivel:'Disponível',manutencao:'Em manutenção',desenvolvimento:'Em desenvolvimento'};
       const moduleOriginal = new Map(Object.values(moduleLinks).flat().map(id=>[id,$(id).textContent.trim()]));
       let moduleRows=null,moduleGeneration=0,moduleRequest=0,moduleSaving=false;
-      function moduleAllowed(code){return !!currentUser && (currentUser.perfil==='admin'||(moduleRows?.find(m=>m.codigo===code)?.status==='disponivel' && (code==='anotacoes'||!ferBlocked())));}
+      function moduleAllowed(code){return !!currentUser && (currentUser.perfil==='admin'||(moduleRows?.find(m=>m.codigo===code)?.status==='disponivel' && (code==='anotacoes'||code==='tabela_precos'||!ferBlocked())));}
       function modulePaint(){
         if(!currentUser)return;
         for(const [code,ids] of Object.entries(moduleLinks)){
           const status=moduleRows?.find(m=>m.codigo===code)?.status;
           const label=moduleLabels[status]||'Indisponível';
           for(const id of ids){const el=$(id),allowed=moduleAllowed(code);el.disabled=!allowed;el.title=label;el.setAttribute('aria-label',moduleOriginal.get(id)+' — '+label);
-            if(id.startsWith('open')){el.textContent=allowed?moduleOriginal.get(id):ferBlocked()?'Sem rota':status==='desenvolvimento'?'Em breve':label;const badge=el.closest('.card')?.querySelector('.status');if(badge){badge.textContent=label.toUpperCase();badge.dataset.moduleStatus=status||'erro';}}
+            if(id.startsWith('open')){el.textContent=allowed?moduleOriginal.get(id):ferBlocked()&&code!=='tabela_precos'?'Sem rota':status==='desenvolvimento'?'Em breve':label;const badge=el.closest('.card')?.querySelector('.status');if(badge){badge.textContent=label.toUpperCase();badge.dataset.moduleStatus=status||'erro';}}
             if(id.startsWith('nav')){el.dataset.moduleStatus=status||'erro';el.dataset.moduleLabel=status==='manutencao'?'Em manutenção':status==='desenvolvimento'?'Em breve':'';}
           }
         }
@@ -9282,10 +9291,21 @@ $('inadFile').onchange=inadRead;$('navInad').onclick=$('openInadCard').onclick=i
         try{const {data,error}=await supabase.rpc('portal_modulos_consultar');if(owner!==currentUser||g!==moduleGeneration||r!==moduleRequest)return false;if(error||!data?.success||!Array.isArray(data.modulos))throw Error(error?.message||'Resposta inválida');moduleRows=data.modulos;message('moduleHomeMessage','');modulePaint();moduleRender();return true;}
         catch(e){if(owner!==currentUser||g!==moduleGeneration||r!==moduleRequest)return false;moduleRows=null;modulePaint();moduleRender();message('moduleHomeMessage','Não foi possível verificar a disponibilidade. Atualize a página para tentar novamente.');return false;}
       }
-      async function moduleEnter(code){const owner=currentUser;if(!owner)return false;const fresh=await moduleRefresh();if(owner!==currentUser)return false;if((fresh||owner.perfil==='admin')&&moduleAllowed(code))return true;alert(ferBlocked()&&code!=='anotacoes'?'Nenhuma rota atribuída.':moduleLabels[moduleRows?.find(m=>m.codigo===code)?.status]||'Não foi possível verificar a disponibilidade do módulo.');return false;}
+      async function moduleEnter(code){const owner=currentUser;if(!owner)return false;const fresh=await moduleRefresh();if(owner!==currentUser)return false;if((fresh||owner.perfil==='admin')&&moduleAllowed(code))return true;alert(ferBlocked()&&code!=='anotacoes'&&code!=='tabela_precos'?'Nenhuma rota atribuída.':moduleLabels[moduleRows?.find(m=>m.codigo===code)?.status]||'Não foi possível verificar a disponibilidade do módulo.');return false;}
       async function moduleSave(code,status){if(currentUser?.perfil!=='admin'||moduleSaving)return;const owner=currentUser;moduleSaving=true;moduleRender();message('moduleMessage','Salvando...','success');try{const {data,error}=await supabase.rpc('portal_modulos_alterar_status',{p_codigo:code,p_status:status});if(owner!==currentUser)return;if(error||!data?.success)throw Error(error?.message||'Falha ao salvar');await moduleRefresh();if(owner===currentUser)message('moduleMessage','Status salvo com sucesso.','success');}catch(e){if(owner===currentUser){await moduleRefresh();message('moduleMessage',e.message||'Falha ao salvar');}}finally{moduleSaving=false;if(owner===currentUser)moduleRender();}}
       $('moduleAdminRefresh').onclick=moduleRefresh;
       window.addEventListener('focus',()=>{if(currentUser&&!moduleSaving)moduleRefresh();});
+
+let priceEpoch=0,priceImportEpoch=0,priceRows=[],priceCategory='cerveja';
+const priceMoney=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function priceReset(){priceEpoch++;priceRows=[];$('priceBody').replaceChildren();$('priceGroup').replaceChildren(new Option('Todos os grupos',''));$('priceSearch').value='';$('priceStatus').textContent='';}
+function priceImportReset(){priceImportEpoch++;$('priceFile').value='';$('priceFile').disabled=false;message('priceImportMsg','');$('priceProgress').classList.add('hidden');}
+async function priceOpen(){if(!await moduleEnter('tabela_precos'))return;priceReset();showPage('pricePage');await priceLoad('cerveja');}
+async function priceLoad(cat){priceReset();priceCategory=cat;const e=priceEpoch,owner=currentUser;$('pricePage').dataset.category=cat;for(const b of $('priceTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.cat===cat));$('priceStatus').textContent='Carregando...';try{const {data,error}=await supabase.rpc('portal_tabela_precos_consultar',{p_categoria:cat});if(e!==priceEpoch||owner!==currentUser)return;if(error||!data?.success||!Array.isArray(data.produtos))throw Error(error?.message||'Resposta inválida');priceRows=data.produtos;for(const g of data.grupos)$('priceGroup').add(new Option(g.grupo,g.grupo));priceRender();}catch(err){if(e===priceEpoch&&owner===currentUser)$('priceStatus').textContent='Erro: '+err.message;}}
+function priceRender(){const root=$('priceBody'),q=$('priceSearch').value.trim().toLowerCase(),g=$('priceGroup').value,mp=priceCategory==='marketplace';root.replaceChildren();const rows=priceRows.filter(r=>(!g||r.grupo===g)&&[r.sku,r.produto,r.marca_tipo].some(v=>String(v??'').toLowerCase().includes(q)));$('priceStatus').textContent=rows.length?'': 'Nenhum produto encontrado.';const groups=new Map();for(const r of rows){if(!groups.has(r.grupo))groups.set(r.grupo,[]);groups.get(r.grupo).push(r);}for(const [name,items] of groups){const table=document.createElement('table');table.className='price-table';const head=table.createTHead(),top=head.insertRow(),sub=head.insertRow();function th(row,t,span=1,rs=1){const c=document.createElement('th');c.textContent=t;c.colSpan=span;c.rowSpan=rs;row.append(c);return c;}th(top,name,mp?3:4);if(mp)th(top,'PREÇO',1,2);else{th(top,'NÃO ADERIDO');th(top,'SEGMENTADO');}for(const h of (mp?['COD','NOME','UNID.']:['COD','NOME',priceCategory==='nab'?'TIPO':'MARCA','UNID.','TTV','TTV']))th(sub,h);const body=table.createTBody();for(const r of items){const tr=body.insertRow();const vals=mp?[r.sku,r.produto,r.unidades,r.preco_marketplace]:[r.sku,r.produto,r.marca_tipo,r.unidades,r.ttv_nao_aderido,r.ttv_segmentado];vals.forEach((v,i)=>{const td=tr.insertCell(),money=i>=(mp?3:4);td.textContent=money?(v==null?'Sem preço':priceMoney.format(Number(v))):String(v??'');if(money&&v==null)td.className='price-missing';});}const wrap=document.createElement('div');wrap.className='price-wrap';wrap.append(table);root.append(wrap);}}
+function priceParse(XLSX,w){const out=[];for(const name of ['CERVEJA','NAB','MARKETPLACE']){const s=w.Sheets[name];if(!s)throw Error('Aba '+name+' não encontrada.');const mp=name==='MARKETPLACE',range=XLSX.utils.decode_range(s['!ref']||'A1'),get=(r,c)=>s[XLSX.utils.encode_cell({r,c})],val=(r,c)=>get(r,c)?.v,txt=v=>String(v??'').trim();let group='',gi=0,pi=0,count=0;function num(r,c,price){const cell=get(r,c),v=cell?.v;if(price&&(v==null||v===''||v==='#N/A'||(cell?.t==='e'&&v===42)))return null;if(typeof v!=='number'||!Number.isFinite(v)||v<0||(!price&&(!Number.isInteger(v)||v===0)))throw Error(name+' linha '+(r+1)+': valor inválido.');return v;}for(let r=0;r<=range.e.r;r++){const b=val(r,1),c=val(r,2);if(txt(b)&&!txt(c)&&txt(val(r,mp?5:6)).toUpperCase()===(mp?'PREÇO':'NÃO ADERIDO')){group=txt(b);gi++;pi=0;continue;}if(!txt(b)||txt(b).toUpperCase()==='COD'||!txt(c))continue;if(!group)continue;if(!/^\d+$/.test(txt(b)))throw Error(name+' linha '+(r+1)+': SKU inválido.');const item={categoria:name.toLowerCase(),grupo:group,ordem_grupo:gi,ordem_produto:++pi,sku:txt(b),produto:txt(c),marca_tipo:mp?null:txt(val(r,3)),unidades:num(r,mp?3:4,false),ttv_nao_aderido:mp?null:num(r,6,true),ttv_segmentado:mp?null:num(r,8,true),preco_marketplace:mp?num(r,5,true):null};out.push(item);count++;}if(!count)throw Error('Nenhum produto em '+name);}return out;}
+async function priceRead(){if(currentUser?.perfil!=='admin')return;const file=$('priceFile').files[0];if(!file)return;const e=++priceImportEpoch,owner=currentUser,ok=()=>e===priceImportEpoch&&owner===currentUser;let worker,url;const progress=(t,n)=>{$('priceProgress').classList.remove('hidden');$('priceBar').value=n;$('priceStep').textContent=t;};$('priceFile').disabled=true;message('priceImportMsg','');progress('Lendo planilha...',10);try{const code=`onmessage=e=>{try{importScripts('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');const w=XLSX.read(e.data,{type:'array',sheets:['CERVEJA','NAB','MARKETPLACE']});postMessage({rows:(${priceParse.toString()})(XLSX,w)});}catch(err){postMessage({error:err.message});}}`;url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));worker=new Worker(url);const buf=await file.arrayBuffer();const rows=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Tempo de leitura excedido.')),120000);worker.onmessage=x=>{clearTimeout(timer);x.data.error?reject(Error(x.data.error)):resolve(x.data.rows);};worker.onerror=()=>{clearTimeout(timer);reject(Error('Falha ao ler Excel.'));};worker.postMessage(buf,[buf]);});if(!ok())return;progress(rows.length+' registros válidos. Importando...',70);const {data,error}=await supabase.rpc('portal_tabela_precos_importar',{p_arquivo:file.name,p_registros:rows});if(!ok())return;if(error||!data?.success)throw Error(error?.message||'Falha na importação');progress('Importação concluída!',100);message('priceImportMsg',`${data.total} produtos importados: Cerveja ${data.cerveja}, NAB ${data.nab}, Marketplace ${data.marketplace}.`,'success');}catch(err){if(ok()){message('priceImportMsg',err.message);$('priceProgress').classList.add('hidden');}}finally{worker?.terminate();if(url)URL.revokeObjectURL(url);if(ok()){$('priceFile').disabled=false;$('priceFile').value='';}}}
+$('navPrice').onclick=$('openPriceCard').onclick=priceOpen;$('priceFile').onchange=priceRead;$('priceSearch').oninput=$('priceGroup').onchange=priceRender;$('priceClear').onclick=()=>{$('priceSearch').value='';$('priceGroup').value='';priceRender();};for(const b of $('priceTabs').querySelectorAll('button'))b.onclick=async()=>{if(await moduleEnter('tabela_precos'))priceLoad(b.dataset.cat);};
 
       init();
     </script>
