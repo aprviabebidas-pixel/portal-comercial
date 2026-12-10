@@ -2960,7 +2960,7 @@
             <p class="lead">
               Consulte os indicadores e informações comerciais da Via Bebidas.
             </p>
-            <div id="moduleHomeMessage" class="message hidden" role="status"></div><button id="moduleHomeRefresh" class="secondary small" style="margin-bottom:12px">Atualizar disponibilidade</button>
+            <div id="moduleHomeMessage" class="message hidden" role="status"></div>
             <div id="ferBanner" class="notice hidden" style="margin:0 0 18px"></div>
             <div class="cards">
               <article class="card hidden" id="ferCard"><div class="emoji">🔄</div><h3>Gestão de Feristas</h3><p>Gerencie substituições e consulte o histórico.</p><button class="primary" id="openFerCard">Acessar</button></article>
@@ -9280,12 +9280,11 @@ $('inadFile').onchange=inadRead;$('navInad').onclick=$('openInadCard').onclick=i
       async function moduleRefresh(){
         if(!currentUser)return false;const owner=currentUser,g=moduleGeneration,r=++moduleRequest;
         try{const {data,error}=await supabase.rpc('portal_modulos_consultar');if(owner!==currentUser||g!==moduleGeneration||r!==moduleRequest)return false;if(error||!data?.success||!Array.isArray(data.modulos))throw Error(error?.message||'Resposta inválida');moduleRows=data.modulos;message('moduleHomeMessage','');modulePaint();moduleRender();return true;}
-        catch(e){if(owner!==currentUser||g!==moduleGeneration||r!==moduleRequest)return false;moduleRows=null;modulePaint();moduleRender();message('moduleHomeMessage','Não foi possível verificar a disponibilidade. Clique em Atualizar disponibilidade.');return false;}
+        catch(e){if(owner!==currentUser||g!==moduleGeneration||r!==moduleRequest)return false;moduleRows=null;modulePaint();moduleRender();message('moduleHomeMessage','Não foi possível verificar a disponibilidade. Atualize a página para tentar novamente.');return false;}
       }
       async function moduleEnter(code){const owner=currentUser;if(!owner)return false;const fresh=await moduleRefresh();if(owner!==currentUser)return false;if((fresh||owner.perfil==='admin')&&moduleAllowed(code))return true;alert(ferBlocked()&&code!=='anotacoes'?'Nenhuma rota atribuída.':moduleLabels[moduleRows?.find(m=>m.codigo===code)?.status]||'Não foi possível verificar a disponibilidade do módulo.');return false;}
       async function moduleSave(code,status){if(currentUser?.perfil!=='admin'||moduleSaving)return;const owner=currentUser;moduleSaving=true;moduleRender();message('moduleMessage','Salvando...','success');try{const {data,error}=await supabase.rpc('portal_modulos_alterar_status',{p_codigo:code,p_status:status});if(owner!==currentUser)return;if(error||!data?.success)throw Error(error?.message||'Falha ao salvar');await moduleRefresh();if(owner===currentUser)message('moduleMessage','Status salvo com sucesso.','success');}catch(e){if(owner===currentUser){await moduleRefresh();message('moduleMessage',e.message||'Falha ao salvar');}}finally{moduleSaving=false;if(owner===currentUser)moduleRender();}}
       $('moduleAdminRefresh').onclick=moduleRefresh;
-      $('moduleHomeRefresh').onclick=moduleRefresh;
       window.addEventListener('focus',()=>{if(currentUser&&!moduleSaving)moduleRefresh();});
 
       init();
