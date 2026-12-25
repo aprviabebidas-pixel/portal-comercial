@@ -9566,7 +9566,7 @@ function holParse(w) {
     if(!pr||!fr){avisos.push('Linha '+r+': parâmetros ou faixas não encontrados; registro não importado.');continue;}
     if(fm.get(setor).length!==1){avisos.push('Linha '+r+': faixas duplicadas; registro não importado.');continue;}
     // O HOLERITE usa a primeira correspondência do setor. Trava se ela divergir do funcionário.
-    if(pm.get(setor)[0]!==pr){avisos.push('Linha '+r+': o HOLERITE seleciona outro funcionário no mesmo setor; registro não importado.');continue;}
+    if(pm.get(setor)[0]!==pr){avisos.push('PENDENTE — linha '+r+' (setor '+setor+', funcionário '+codigo+'): há mais de um funcionário no setor; não é seguro associar os indicadores por setor. Holerite não incluído.');continue;}
     try {
     const salario=num(p,'H'+pr),margem=num(p,'I'+pr),perf=num(p,'J'+pr),basevar=num(p,'K'+pr);
     for(const [col,n] of [['E',salario],['F',margem],['G',perf]]) if(Math.abs(num(d,col+r)-n)>1e-7)throw Error('Base financeira divergente na linha '+r+'.');
@@ -9581,7 +9581,7 @@ function holParse(w) {
     const total=salario+margemReal+perfReal+dif+totalInc;
     const obj={codigo_funcionario:codigo,nome_funcionario:nome,setor,nivel:txt(p,'G'+pr),salario_fixo:salario,margem_base:margem,performance_base:perf,total_base:salario+margem+perf,margem_realizada:margemReal,performance_realizada:perfReal,diferenca_premios:dif,total_incentivos:totalInc,remuneracao_total:total,indicadores,incentivos,detalhes:{situacao,modelo:'holerite-v1',titulo_excel:title}};
     registros.push(obj);seen.add(codigo);
-    } catch(e) {avisos.push('Linha '+r+' (setor '+setor+'): '+e.message+' Registro não importado.');}
+    } catch(e) {avisos.push('PENDENTE — linha '+r+' (setor '+setor+', funcionário '+codigo+'): '+e.message+' Holerite não incluído; verificar valores originais.');}
   }
   if(!registros.length)throw Error('Nenhum funcionário válido encontrado.');
   // Reconciliar contra o resultado já calculado pelo Excel para o setor selecionado.
@@ -9692,7 +9692,7 @@ function holRenderBatch(){
  const chips=[];if(d.importado)chips.push('Importado como rascunho');else if(!d.registros)chips.push(d.erroLeitura||'Aguardando leitura');else {
  if(!comp)chips.push('Informe a competência');else if(counts.get(d.periodo)>1)chips.push('Competência repetida no lote');else if(holCompetencias.some(c=>c.ano===comp.ano&&c.mes===comp.mes))chips.push('Já existe — exige confirmação de substituição');else chips.push('Pronto para importar');
  if(d.competencia&&holBatchPeriod(d.competencia)!==d.periodo)chips.push('Competência diferente do Excel');
- if(d.avisos.length)chips.push(d.avisos.length+' aviso(s)');
+ if(d.avisos.length)chips.push(d.avisos.length+' aviso(s)');if(d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)))chips.push('INCOMPLETO — há funcionários sem holerite');
  chips.push(d.conferencias+' conferências');
  if(d.erroImportacao)chips.push(d.erroImportacao);
  }
@@ -9701,7 +9701,7 @@ function holRenderBatch(){
  if(d.registros){const b=document.createElement('button');b.type='button';b.className='secondary hol-small';b.textContent='Conferir';b.disabled=holBusy;b.onclick=()=>holRenderPreview(d);wrap.append(b);}
  const remove=document.createElement('button');remove.type='button';remove.className='secondary hol-small';remove.textContent='Remover da lista';remove.disabled=holBusy;remove.onclick=()=>{holDrafts=holDrafts.filter(x=>x!==d);if(holPreviewDraft===d)holRenderPreview(null);holRenderBatch();};wrap.append(remove);
  }
- $('holImportar').disabled=holBusy||!pending.length||pending.some(d=>!holBatchDate(d)||counts.get(d.periodo)>1);
+ $('holImportar').disabled=holBusy||!pending.length||pending.some(d=>!holBatchDate(d)||counts.get(d.periodo)>1||d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)));
  $('holImportar').textContent='Importar '+pending.length+' competência(s) como rascunho';
 }
 async function holReadOne(file,ok){
@@ -9731,6 +9731,7 @@ async function holRead(){
 async function holAction(fn){if(!holAdmin()||holBusy||!holActive())return;const e=holEpoch,owner=currentUser;holSetBusy(true);try{await fn(()=>holOk(e,owner));}catch(err){if(holOk(e,owner)){holStatus(holErr(err));if(!$('holLinkPanel').classList.contains('hidden'))$('holLinkNotice').textContent=holErr(err);}}finally{if(holOk(e,owner))holSetBusy(false);}}
 $('holImportar').onclick=()=>holAction(async ok=>{
  const pending=holDrafts.filter(d=>d.registros&&!d.importado);if(!pending.length)return;
+ if(pending.some(d=>d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)))){$('holImportMsg').textContent='Importação bloqueada: existem funcionários sem holerite. Confira os avisos e corrija a origem antes de substituir uma competência.';return;}
  const dates=pending.map(holBatchDate);if(dates.some(c=>!c)||new Set(pending.map(d=>d.periodo)).size!==pending.length){$('holImportMsg').textContent='Informe competências válidas e diferentes para cada arquivo.';return;}
  // Consultar as competências atuais antes de pedir autorização de substituição.
  const {data,error}=await supabase.from('portal_holerite_competencias').select('id,ano,mes,status');
