@@ -9595,7 +9595,15 @@ function holParse(w) {
   }
   for(const [i,x] of sample.incentivos.entries())checks.push(['G'+(20+i),x.valor]);
   checks.push(['N23',sample.indicadores.reduce((a,x)=>a+x.pontos_base,0)],['O23',sample.indicadores.reduce((a,x)=>a+x.pontos_atingidos,0)]);
-  for(const [a,n] of checks){if(a==='C20'&&norm(txt(h,a))==='DIF. TASKS'){avisos.push('Modelo antigo: C20 é o rótulo Dif. Tasks; conferência financeira mantida em D25 e K25.');continue;}const excel=num(h,a,true);if(Math.abs(excel-n)>Math.max(1e-7,Math.abs(excel)*1e-10))throw Error('Divergência com o HOLERITE em '+a+'. Confira o modelo ou recalcule o Excel.');}
+  const modeloAntigo=norm(txt(h,'C20'))==='DIF. TASKS';
+  if(modeloAntigo){
+    // O modelo anterior desloca as linhas financeiras: D22 não é salário fixo.
+    // Não confrontar coordenadas de modelos diferentes; manter as validações
+    // de dados financeiros efetuadas durante a leitura de cada registro.
+    avisos.push('Modelo antigo detectado: conferência visual por coordenadas indisponível. Confira os valores e os funcionários antes de publicar.');
+    return {registros,avisos,competencia,conferencias:0};
+  }
+  for(const [a,n] of checks){const excel=num(h,a,true);if(Math.abs(excel-n)>Math.max(1e-7,Math.abs(excel)*1e-10))throw Error('Divergência com o HOLERITE em '+a+'. Confira o modelo ou recalcule o Excel.');}
   return {registros,avisos,competencia,conferencias:checks.length};
 }
 
