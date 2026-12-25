@@ -9707,7 +9707,7 @@ function holRenderBatch(){
  const chips=[];if(d.importado)chips.push('Importado como rascunho');else if(!d.registros)chips.push(d.erroLeitura||'Aguardando leitura');else {
  if(!comp)chips.push('Informe a competência');else if(counts.get(d.periodo)>1)chips.push('Competência repetida no lote');else if(holCompetencias.some(c=>c.ano===comp.ano&&c.mes===comp.mes))chips.push('Já existe — exige confirmação de substituição');else chips.push('Pronto para importar');
  if(d.competencia&&holBatchPeriod(d.competencia)!==d.periodo)chips.push('Competência diferente do Excel');
- if(d.avisos.length)chips.push(d.avisos.length+' aviso(s)');if(d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)))chips.push('INCOMPLETO — há funcionários sem holerite');
+ if(d.avisos.length)chips.push(d.avisos.length+' aviso(s)');if(d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)))chips.push('IMPORTAÇÃO PARCIAL — somente holerites válidos');
  chips.push(d.conferencias+' conferências');
  if(d.erroImportacao)chips.push(d.erroImportacao);
  }
@@ -9716,7 +9716,7 @@ function holRenderBatch(){
  if(d.registros){const b=document.createElement('button');b.type='button';b.className='secondary hol-small';b.textContent='Conferir';b.disabled=holBusy;b.onclick=()=>holRenderPreview(d);wrap.append(b);}
  const remove=document.createElement('button');remove.type='button';remove.className='secondary hol-small';remove.textContent='Remover da lista';remove.disabled=holBusy;remove.onclick=()=>{holDrafts=holDrafts.filter(x=>x!==d);if(holPreviewDraft===d)holRenderPreview(null);holRenderBatch();};wrap.append(remove);
  }
- $('holImportar').disabled=holBusy||!pending.length||pending.some(d=>!holBatchDate(d)||counts.get(d.periodo)>1||d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)));
+ $('holImportar').disabled=holBusy||!pending.length||pending.some(d=>!holBatchDate(d)||counts.get(d.periodo)>1||!d.registros.length);
  $('holImportar').textContent='Importar '+pending.length+' competência(s) como rascunho';
 }
 async function holReadOne(file,ok){
@@ -9746,15 +9746,14 @@ async function holRead(){
 async function holAction(fn){if(!holAdmin()||holBusy||!holActive())return;const e=holEpoch,owner=currentUser;holSetBusy(true);try{await fn(()=>holOk(e,owner));}catch(err){if(holOk(e,owner)){holStatus(holErr(err));if(!$('holLinkPanel').classList.contains('hidden'))$('holLinkNotice').textContent=holErr(err);}}finally{if(holOk(e,owner))holSetBusy(false);}}
 $('holImportar').onclick=()=>holAction(async ok=>{
  const pending=holDrafts.filter(d=>d.registros&&!d.importado);if(!pending.length)return;
- if(pending.some(d=>d.avisos.some(a=>/PENDENTE|Registro não importado|registro não importado|não importada/i.test(a)))){$('holImportMsg').textContent='Importação bloqueada: existem funcionários sem holerite. Confira os avisos e corrija a origem antes de substituir uma competência.';return;}
  const dates=pending.map(holBatchDate);if(dates.some(c=>!c)||new Set(pending.map(d=>d.periodo)).size!==pending.length){$('holImportMsg').textContent='Informe competências válidas e diferentes para cada arquivo.';return;}
  // Consultar as competências atuais antes de pedir autorização de substituição.
  const {data,error}=await supabase.from('portal_holerite_competencias').select('id,ano,mes,status');
  if(!ok())return;if(error){$('holImportMsg').textContent=holErr(error);return;}
  holCompetencias=data||[];
  const plan=pending.map((d,i)=>({d,comp:dates[i],exists:holCompetencias.some(c=>c.ano===dates[i].ano&&c.mes===dates[i].mes)}));
- const lines=plan.map(({d,comp,exists})=>holDate(comp)+' — '+d.arquivo+' ('+d.registros.length+' holerites)'+(exists?' [SUBSTITUIR todos os holerites existentes e retornar a rascunho]':'')+(d.competencia&&holBatchPeriod(d.competencia)!==d.periodo?' [competência diferente do Excel]':'')+(d.avisos.length?' [há avisos de linhas não importadas]':''));
- if(!confirm('Importar as competências abaixo como rascunho?\n\n'+lines.join('\n')+'\n\nCada competência será processada separadamente.'+(holDrafts.some(d=>!d.registros)?' Planilhas com falha de leitura não serão enviadas.':'')))return;
+ const lines=plan.map(({d,comp,exists})=>holDate(comp)+' — '+d.arquivo+' ('+d.registros.length+' holerites)'+(exists?' [SUBSTITUIR todos os holerites existentes e retornar a rascunho]':'')+(d.competencia&&holBatchPeriod(d.competencia)!==d.periodo?' [competência diferente do Excel]':'')+(d.avisos.length?' [avisos: somente registros válidos serão importados]':''));
+ if(!confirm('Importar as competências abaixo como rascunho?\n\n'+lines.join('\n')+'\n\nSomente os holerites válidos serão importados. Registros ignorados não serão criados. Se a competência já existir, a substituição removerá os holerites anteriores daquele mês. Confira antes de confirmar.\n\nCada competência será processada separadamente.'+(holDrafts.some(d=>!d.registros)?' Planilhas com falha de leitura não serão enviadas.':'')))return;
  holRenderPreview(null);let total=0,success=0,preferred=null;
  for(const {d,comp,exists} of plan){
  if(!ok())return;$('holImportMsg').textContent='Importando '+holDate(comp)+' — '+d.arquivo;d.erroImportacao='';
