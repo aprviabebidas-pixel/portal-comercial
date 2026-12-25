@@ -9566,16 +9566,24 @@ function holParse(w) {
     if(!pr||!fr){avisos.push('Linha '+r+': parâmetros ou faixas não encontrados; registro não importado.');continue;}
     if(fm.get(setor).length!==1){avisos.push('Linha '+r+': faixas duplicadas; registro não importado.');continue;}
     // O HOLERITE usa a primeira correspondência do setor. Trava se ela divergir do funcionário.
-    if(pm.get(setor)[0]!==pr){avisos.push('PENDENTE — linha '+r+' (setor '+setor+', funcionário '+codigo+'): há mais de um funcionário no setor; não é seguro associar os indicadores por setor. Holerite não incluído.');continue;}
+    if(pm.get(setor)[0]!==pr && !/^FER\s*\d+/i.test(setor)){avisos.push('PENDENTE — linha '+r+' (setor '+setor+', funcionário '+codigo+'): há mais de um funcionário no setor. Holerite não incluído.');continue;}
     try {
     const salario=num(p,'H'+pr),margem=num(p,'I'+pr),perf=num(p,'J'+pr),basevar=num(p,'K'+pr);
     for(const [col,n] of [['E',salario],['F',margem],['G',perf]]) if(Math.abs(num(d,col+r)-n)>1e-7)throw Error('Base financeira divergente na linha '+r+'.');
     const margemReal=num(d,'I'+r),perfReal=num(d,'J'+r),dif=num(d,'AM'+r,true),totalInc=num(d,'K'+r);
+    const ferista=/^FER\s*\d+/i.test(setor);
     const indicadores=configs.map((c,i)=>{
-      const meta=num(f,c.mc+fr),real=num(f,c.rc+fr),faixa=basevar*c.peso;
-      if(meta===0)throw Error('Meta zerada na linha '+r+' ('+c.nome+'). Confira o Excel.');
-      const pct=real/meta,ating=pct<c.min?0:Math.min(pct,c.max);
-      return {item:c.item,nome:c.nome,meta,real,percentual:pct,minimo:faixa*c.min,maximo:faixa*c.max,realizado:num(f,c.vc+fr),peso:c.peso,faixa,pontos_base:c.pontos,pontos_atingidos:i===0?real*c.peso:c.pontos*ating,percentual_pontos:ating};
+      const faixa=basevar*c.peso;
+      try {
+        const meta=num(f,c.mc+fr),real=num(f,c.rc+fr);
+        if(meta===0)throw Error('Meta zerada');
+        const pct=real/meta,ating=pct<c.min?0:Math.min(pct,c.max);
+        return {item:c.item,nome:c.nome,meta,real,percentual:pct,minimo:faixa*c.min,maximo:faixa*c.max,realizado:num(f,c.vc+fr),peso:c.peso,faixa,pontos_base:c.pontos,pontos_atingidos:i===0?real*c.peso:c.pontos*ating,percentual_pontos:ating};
+      }catch(e){
+        if(!ferista)throw e;
+        avisos.push('INFORMATIVO — linha '+r+' (ferista '+codigo+'): indicador '+c.nome+' indisponível ('+e.message+'). Valores financeiros preservados.');
+        return {item:c.item,nome:c.nome,meta:null,real:null,percentual:null,minimo:null,maximo:null,realizado:null,peso:c.peso,faixa:null,pontos_base:null,pontos_atingidos:null,percentual_pontos:null,sem_informacao:true};
+      }
     });
     const incentivos=['W','X','Y','Z','AA'].map((a,i)=>({item:i+1,nome:labels[i],valor:num(d,a+r,true),sem_valor:txt(d,a+r)==='-'}));
     const total=salario+margemReal+perfReal+dif+totalInc;
@@ -9585,7 +9593,7 @@ function holParse(w) {
   }
   if(!registros.length)throw Error('Nenhum funcionário válido encontrado.');
   // Reconciliar contra o resultado já calculado pelo Excel para o setor selecionado.
-  const sample=registros.find(x=>x.setor===txt(h,'A1'));
+  const sample=registros.find(x=>x.setor===txt(h,'A1')&&!x.indicadores.some(i=>i.sem_informacao));
   if(!sample) {avisos.push('A conferência visual do setor selecionado no HOLERITE não pôde ser realizada.');return {registros,avisos,competencia,conferencias:0};}
   const checks=[['F12',sample.salario_fixo],['F13',sample.margem_base],['F14',sample.performance_base],['G16',sample.total_base],['C20',sample.diferenca_premios],['D22',sample.salario_fixo],['D23',sample.performance_realizada],['D24',sample.margem_realizada],['D25',sample.diferenca_premios+sample.total_incentivos],['G25',sample.total_incentivos],['K25',sample.remuneracao_total]];
   for(const [i,x] of sample.indicadores.entries()){
@@ -9628,13 +9636,13 @@ async function holRpc(name,args){const {data,error}=await supabase.rpc('portal_h
 function holSetBusy(on){holBusy=on;for(const root of ['holAdmin','holLinkPanel'])for(const el of $(root)?.querySelectorAll('button,input,select')??[])el.disabled=on;for(const id of ['holCompetencia','holPublicar','holExcluirCompetencia','holExcluirRegistro','holExcluirHistorico','holVincular','holDesvincular']){const el=$(id);if(el)el.disabled=on;}if(!on&&$('holSaveLinks'))$('holSaveLinks').disabled=!holLinkPicks.size;if(!on&&$('holBatchList'))holRenderBatch();}
 function holStatus(text){$('holStatus').textContent=text;}
 function holDate(c){return String(c.mes).padStart(2,'0')+'/'+c.ano;}
-function holFormat(value,format){if(value===null||value===undefined||value==='')return '';if(format==='money')return holMoney.format(Number(value));if(format==='pct')return holPct.format(Number(value));if(format==='num')return holNumber.format(Number(value));return String(value);}
+function holFormat(value,format){if(value===null||value===undefined||value==='')return 'Sem informação';if(format==='money')return holMoney.format(Number(value));if(format==='pct')return holPct.format(Number(value));if(format==='num')return holNumber.format(Number(value));return String(value);}
 function holRenderSheet(r,comp){
  const root=$('holSheet');root.replaceChildren();const sheet=$('holTemplate').content.cloneNode(true);const grid=sheet.querySelector('.hol-grid');
  const month=comp?holDate(comp):'';
  const values={'1-1':'REAL REMUNERAÇÃO — '+month,'13-3':r.remuneracao_total,'3-6':r.setor,'3-7':r.nome_funcionario,'3-8':r.nivel,'5-11':r.salario_fixo,'5-12':r.margem_base,'5-13':r.performance_base,'6-15':r.total_base,'2-19':r.diferenca_premios,'3-21':r.salario_fixo,'3-22':r.performance_realizada,'3-23':r.margem_realizada,'3-24':Number(r.diferenca_premios)+Number(r.total_incentivos),'6-24':r.total_incentivos,'10-24':r.remuneracao_total,'13-22':0,'14-22':0};
  const inds=r.indicadores||[];
- for(let i=0;i<4;i++){const x=inds[i]||{},a=8+2*i,b=18+i;for(const [c,k] of [[8,'item'],[9,'nome'],[10,'meta'],[11,'real'],[12,'percentual'],[13,'minimo'],[14,'maximo'],[15,'realizado']])values[c+'-'+a]=x[k];for(const [c,k] of [[8,'item'],[9,'nome'],[11,'peso'],[12,'faixa'],[13,'pontos_base'],[14,'pontos_atingidos'],[15,'percentual_pontos']])values[c+'-'+b]=x[k];values['13-22']+=Number(x.pontos_base||0);values['14-22']+=Number(x.pontos_atingidos||0);}
+ for(let i=0;i<4;i++){const x=inds[i]||{},a=8+2*i,b=18+i;for(const [c,k] of [[8,'item'],[9,'nome'],[10,'meta'],[11,'real'],[12,'percentual'],[13,'minimo'],[14,'maximo'],[15,'realizado']])values[c+'-'+a]=x[k];for(const [c,k] of [[8,'item'],[9,'nome'],[11,'peso'],[12,'faixa'],[13,'pontos_base'],[14,'pontos_atingidos'],[15,'percentual_pontos']])values[c+'-'+b]=x[k];if(x.sem_informacao){values['13-22']=null;values['14-22']=null;}else if(values['13-22']!==null){values['13-22']+=Number(x.pontos_base);values['14-22']+=Number(x.pontos_atingidos);}}
  for(let i=0;i<5;i++){const x=r.incentivos?.[i]||{};values['5-'+(19+i)]=x.nome;values['6-'+(19+i)]=x.sem_valor?'-':x.valor;}
  for(const el of grid.querySelectorAll('[data-hol]')){const v=values[el.dataset.hol];el.querySelector('span').textContent=v==='-'?v:holFormat(v,el.dataset.fmt);}
  for(const [k,v] of Object.entries(holCores))grid.style.setProperty('--'+k,v);
