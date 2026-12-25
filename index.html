@@ -3878,7 +3878,7 @@
         if (modulePages[page] && !moduleAllowed(modulePages[page])) return;
         if(page!=="vasPage") vasReset();
         if(page!=="basePage") baseReset();
-        if(page!=="holPage") holReset();
+        if(page!=="holPage" && $("holPage") && !$("holPage").classList.contains("hidden")) holReset();
         $("navHol").classList.toggle("active",page==="holPage");
         if(page!=="mapPage") mapReset();
         if(page==="mapPage"&&!mapAllowed())return;
@@ -3942,6 +3942,7 @@
       }
 
       function showLogin() {
+        holReset();
         baseReset(); mapReset(); baseImportReset();
         priceReset(); priceImportReset();
         inadReset(); inadImportReset();
@@ -9491,13 +9492,16 @@ function holActive(){return currentUser&&!$('holPage').classList.contains('hidde
 function holReset(){
  holEpoch++;holLoadSeq++;holWorker?.terminate();holWorker=null;if(holWorkerUrl)URL.revokeObjectURL(holWorkerUrl);holWorkerUrl=null;
  holDraft=null;holBusy=false;holSetBusy(false);holCompetencias=[];holRegistros=[];holSelected=null;holVinculos=[];holUsers=[];holCores={...holDefaults};
- for(const id of ['holBody','holPreview','holSheet','holLinkUser','holCompetencia','holPreviewList','holColors'])$(id).replaceChildren(); $('holFile').value='';$('holSearch').value='';$('holStatus').textContent='';$('holImportMsg').textContent='';$('holPreviewBox').classList.add('hidden');$('holDetails').classList.add('hidden');
+ for(const id of ['holBody','holSheet','holLinkUser','holCompetencia','holPreviewList','holColors']) $(id)?.replaceChildren();
+ for(const id of ['holFile','holSearch']) { const el=$(id); if(el) el.value=''; }
+ for(const id of ['holStatus','holImportMsg','holWarn','holDetailTitle','holLinkStatus']) { const el=$(id); if(el) el.textContent=''; }
+ for(const id of ['holPreviewBox','holDetails']) $(id)?.classList.add('hidden');
 }
 function holAdmin(){return currentUser?.perfil==='admin';}
 function holOk(e,owner){return e===holEpoch&&owner===currentUser&&holActive();}
 function holErr(e){return e?.message||'Não foi possível concluir a operação.';}
 async function holRpc(name,args){const {data,error}=await supabase.rpc('portal_holerite_'+name,args);if(error||!data?.success)throw Error(error?.message||'Resposta inválida.');return data;}
-function holSetBusy(on){holBusy=on;for(const el of $('holAdmin').querySelectorAll('button,input,select'))el.disabled=on;for(const id of ['holPublicar','holExcluirCompetencia','holExcluirRegistro','holExcluirHistorico','holVincular','holDesvincular'])$(id).disabled=on;}
+function holSetBusy(on){holBusy=on;for(const el of $('holAdmin')?.querySelectorAll('button,input,select')??[])el.disabled=on;for(const id of ['holPublicar','holExcluirCompetencia','holExcluirRegistro','holExcluirHistorico','holVincular','holDesvincular']){const el=$(id);if(el)el.disabled=on;}}
 function holStatus(text){$('holStatus').textContent=text;}
 function holDate(c){return String(c.mes).padStart(2,'0')+'/'+c.ano;}
 function holFormat(value,format){if(value===null||value===undefined||value==='')return '';if(format==='money')return holMoney.format(Number(value));if(format==='pct')return holPct.format(Number(value));if(format==='num')return holNumber.format(Number(value));return String(value);}
