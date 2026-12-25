@@ -9555,11 +9555,18 @@ function holParse(w) {
     let situacao;
     try { situacao=txt(d,'S'+r); }
     catch(e){avisos.push('Linha '+r+': '+e.message+' Registro não importado.');continue;}
+    // Linhas auxiliares sem funcionário: erros simultâneos em código/nome e setor vazio/traço.
+    // Não ocultar erros de identificação quando houver um setor real associado.
+    const setorBruto=d['C'+r]?.v;
+    if(d['T'+r]?.t==='e'&&d['U'+r]?.t==='e'&&
+       (setorBruto==null||String(setorBruto).trim()===''||String(setorBruto).trim()==='-'))continue;
     if(d['T'+r]?.t==='e'&&d['U'+r]?.t==='e'&&norm(situacao)==='FERIAS'){avisos.push('Linha '+r+': férias sem código e nome válidos; não importada.');continue;}
     let codigo,setor,nome;
     try { codigo=txt(d,'T'+r);setor=txt(d,'C'+r);nome=txt(d,'U'+r); }
     catch(e){avisos.push('Linha '+r+': identificação inválida ('+e.message+'). Registro não importado.');continue;}
     if(!codigo&&!setor&&!nome)continue;
+    // Setor de ferista reservado, sem colaborador alocado: código e nome = 0.
+    if(/^FER\s*\d+$/i.test(setor)&&codigo==='0'&&nome==='0')continue;
     if(!/^\d+$/.test(codigo)){if(situacao||nome)avisos.push('Linha '+r+': código de funcionário inválido; registro não importado.');continue;}
     if(!setor||!nome||seen.has(codigo)){avisos.push('Linha '+r+': identificação ausente ou duplicada; registro não importado.');continue;}
     let pr,fr;try{pr=pm.get(setor)?.find(i=>txt(p,'E'+i)===codigo);fr=fm.get(setor)?.[0];}catch(e){avisos.push('Linha '+r+': '+e.message+' Registro não importado.');continue;}
