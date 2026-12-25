@@ -9491,8 +9491,7 @@ function holActive(){return currentUser&&!$('holPage').classList.contains('hidde
 function holReset(){
  holEpoch++;holLoadSeq++;holWorker?.terminate();holWorker=null;if(holWorkerUrl)URL.revokeObjectURL(holWorkerUrl);holWorkerUrl=null;
  holDraft=null;holBusy=false;holSetBusy(false);holCompetencias=[];holRegistros=[];holSelected=null;holVinculos=[];holUsers=[];holCores={...holDefaults};
- for(const id of ['holBody','holPreview','holSheet','holLinkUser','holCompetencia','holPreviewList','holColors'])$(id).replaceChildren();
- $('holFile').value='';$('holSearch').value='';$('holStatus').textContent='';$('holImportMsg').textContent='';$('holPreviewBox').classList.add('hidden');$('holDetails').classList.add('hidden');
+ for(const id of ['holBody','holPreview','holSheet','holLinkUser','holCompetencia','holPreviewList','holColors'])$(id).replaceChildren(); $('holFile').value='';$('holSearch').value='';$('holStatus').textContent='';$('holImportMsg').textContent='';$('holPreviewBox').classList.add('hidden');$('holDetails').classList.add('hidden');
 }
 function holAdmin(){return currentUser?.perfil==='admin';}
 function holOk(e,owner){return e===holEpoch&&owner===currentUser&&holActive();}
