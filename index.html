@@ -9530,16 +9530,16 @@ $('mapOutsideClose').onclick=mapOutsideClose;$('mapOutsidePrev').onclick=()=>map
 function holParse(w) {
   const h=w.Sheets.HOLERITE,d=w.Sheets.Demonstrativo,p=w.Sheets['PARÂMETROS'],f=w.Sheets.FAIXAS;
   if(!h||!d||!p||!f) throw Error('A planilha precisa conter HOLERITE, Demonstrativo, PARÂMETROS e FAIXAS.');
-  const val=(s,a)=>{const c=s[a];if(c?.t==='e')throw Error('Erro de fórmula na célula '+a+'. Atualize e salve o Excel.');return c?.v??null;};
+  const val=(s,a)=>{const c=s[a];if(c?.t==='e')throw Error('Erro de fórmula na célula '+a+'.');return c?.v??null;};
   const txt=(s,a)=>String(val(s,a)??'').trim();
-  const num=(s,a,optional=false)=>{const n=val(s,a);if(optional&&(n===null||n===''||n==='-'))return 0;if(typeof n!=='number'||!Number.isFinite(n))throw Error('Valor numérico inválido em '+a+'.');return n;};
+  const num=(s,a,optional=false)=>{const n=val(s,a);if(optional&&(n===null||n===''||n==='-'||/^(SEM\s+DIF(?:EREN[CÇ]A)?|N[ÃA]O\s+SE\s+APLICA|N\/?A|—|–)$/i.test(String(n).trim())))return 0;if(typeof n!=='number'||!Number.isFinite(n))throw Error('Valor numérico inválido em '+a+'.');return n;};
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
   const expect=(s,a,label)=>{if(norm(txt(s,a))!==norm(label))throw Error('Cabeçalho inesperado em '+a+': esperado '+label+'.');};
   for(const [a,label] of Object.entries({C6:'Setor',T6:'Cod. Alfa',U6:'Nome Completo',I6:'Real Vol.',J6:'Real IP',K6:'Incentivos'}))expect(d,a,label);
   for(const [a,label] of Object.entries({C2:'Setor',E2:'Cod',F2:'Nome Colaborador',G2:'Nivel RN',K2:'TT Variavel'}))expect(p,a,label);
   expect(f,'B3','SETOR');expect(f,'Q3','META PTS');
   const last=s=>Math.max(0,...Object.keys(s).filter(a=>/^[A-Z]+\d+$/.test(a)).map(a=>Number(a.match(/\d+$/)[0])));
-  const rows=(s,col,start)=>{const map=new Map();const end=last(s);if(end>10000)throw Error('Quantidade inesperada de linhas em uma aba auxiliar.');for(let r=start;r<=end;r++){let key=txt(s,col+r);if(!key)continue;if(!map.has(key))map.set(key,[]);map.get(key).push(r);}return map;};
+  const rows=(s,col,start)=>{const map=new Map();const end=last(s);if(end>10000)throw Error('Quantidade inesperada de linhas em uma aba auxiliar.');for(let r=start;r<=end;r++){let key;try{key=txt(s,col+r);}catch(e){continue;}if(!key)continue;if(!map.has(key))map.set(key,[]);map.get(key).push(r);}return map;};
   const pm=rows(p,'C',3),fm=rows(f,'B',4),im=rows(p,'V',3);
   const configs=[[5,'Q','R','T','1_IP'],[10,'E','F','H','1_VOLUME'],[11,'I','J','L','2_VOLUME'],[12,'M','N','P','3_VOLUME']].map(([r,mc,rc,vc,key])=>{
     const ir=im.get(key)?.[0];if(!ir)throw Error('Parâmetro ausente: '+key);
@@ -9552,17 +9552,22 @@ function holParse(w) {
   const competencia=dt?{ano:Number(dt[2]),mes:months.findIndex(m=>norm(m)===norm(dt[1]))+1}:null;
   const end=last(d);if(end>10000)throw Error('Demonstrativo excede o limite de linhas.');
   for(let r=7;r<=end;r++){
-    const situacao=txt(d,'S'+r);
+    let situacao;
+    try { situacao=txt(d,'S'+r); }
+    catch(e){avisos.push('Linha '+r+': '+e.message+' Registro não importado.');continue;}
     if(d['T'+r]?.t==='e'&&d['U'+r]?.t==='e'&&norm(situacao)==='FERIAS'){avisos.push('Linha '+r+': férias sem código e nome válidos; não importada.');continue;}
-    const codigo=txt(d,'T'+r),setor=txt(d,'C'+r),nome=txt(d,'U'+r);
+    let codigo,setor,nome;
+    try { codigo=txt(d,'T'+r);setor=txt(d,'C'+r);nome=txt(d,'U'+r); }
+    catch(e){avisos.push('Linha '+r+': identificação inválida ('+e.message+'). Registro não importado.');continue;}
     if(!codigo&&!setor&&!nome)continue;
-    if(!/^\d+$/.test(codigo)){if(situacao||nome)throw Error('Código de funcionário inválido na linha '+r+'.');continue;}
-    if(!setor||!nome||seen.has(codigo))throw Error('Identificação ausente ou duplicada na linha '+r+'.');
-    const pr=pm.get(setor)?.find(i=>txt(p,'E'+i)===codigo),fr=fm.get(setor)?.[0];
-    if(!pr||!fr)throw Error('Parâmetros ou faixas não encontrados na linha '+r+'.');
-    if(fm.get(setor).length!==1)throw Error('Faixas duplicadas para o setor da linha '+r+'.');
+    if(!/^\d+$/.test(codigo)){if(situacao||nome)avisos.push('Linha '+r+': código de funcionário inválido; registro não importado.');continue;}
+    if(!setor||!nome||seen.has(codigo)){avisos.push('Linha '+r+': identificação ausente ou duplicada; registro não importado.');continue;}
+    let pr,fr;try{pr=pm.get(setor)?.find(i=>txt(p,'E'+i)===codigo);fr=fm.get(setor)?.[0];}catch(e){avisos.push('Linha '+r+': '+e.message+' Registro não importado.');continue;}
+    if(!pr||!fr){avisos.push('Linha '+r+': parâmetros ou faixas não encontrados; registro não importado.');continue;}
+    if(fm.get(setor).length!==1){avisos.push('Linha '+r+': faixas duplicadas; registro não importado.');continue;}
     // O HOLERITE usa a primeira correspondência do setor. Trava se ela divergir do funcionário.
-    if(pm.get(setor)[0]!==pr)throw Error('O Excel aponta para outro funcionário no setor da linha '+r+'.');
+    if(pm.get(setor)[0]!==pr){avisos.push('Linha '+r+': o HOLERITE seleciona outro funcionário no mesmo setor; registro não importado.');continue;}
+    try {
     const salario=num(p,'H'+pr),margem=num(p,'I'+pr),perf=num(p,'J'+pr),basevar=num(p,'K'+pr);
     for(const [col,n] of [['E',salario],['F',margem],['G',perf]]) if(Math.abs(num(d,col+r)-n)>1e-7)throw Error('Base financeira divergente na linha '+r+'.');
     const margemReal=num(d,'I'+r),perfReal=num(d,'J'+r),dif=num(d,'AM'+r,true),totalInc=num(d,'K'+r);
@@ -9576,11 +9581,12 @@ function holParse(w) {
     const total=salario+margemReal+perfReal+dif+totalInc;
     const obj={codigo_funcionario:codigo,nome_funcionario:nome,setor,nivel:txt(p,'G'+pr),salario_fixo:salario,margem_base:margem,performance_base:perf,total_base:salario+margem+perf,margem_realizada:margemReal,performance_realizada:perfReal,diferenca_premios:dif,total_incentivos:totalInc,remuneracao_total:total,indicadores,incentivos,detalhes:{situacao,modelo:'holerite-v1',titulo_excel:title}};
     registros.push(obj);seen.add(codigo);
+    } catch(e) {avisos.push('Linha '+r+' (setor '+setor+'): '+e.message+' Registro não importado.');}
   }
   if(!registros.length)throw Error('Nenhum funcionário válido encontrado.');
   // Reconciliar contra o resultado já calculado pelo Excel para o setor selecionado.
   const sample=registros.find(x=>x.setor===txt(h,'A1'));
-  if(!sample)throw Error('Setor selecionado no HOLERITE não consta do Demonstrativo.');
+  if(!sample) {avisos.push('A conferência visual do setor selecionado no HOLERITE não pôde ser realizada.');return {registros,avisos,competencia,conferencias:0};}
   const checks=[['F12',sample.salario_fixo],['F13',sample.margem_base],['F14',sample.performance_base],['G16',sample.total_base],['C20',sample.diferenca_premios],['D22',sample.salario_fixo],['D23',sample.performance_realizada],['D24',sample.margem_realizada],['D25',sample.diferenca_premios+sample.total_incentivos],['G25',sample.total_incentivos],['K25',sample.remuneracao_total]];
   for(const [i,x] of sample.indicadores.entries()){
     const r=9+2*i,q=19+i;
