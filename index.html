@@ -9663,12 +9663,27 @@ function holCloseDetail(){
  $('holBody')?.querySelectorAll('[aria-controls="holDetails"]').forEach(b=>{b.setAttribute('aria-expanded','false');b.textContent='Visualizar';});
  details.classList.add('hidden');$('holSheet')?.replaceChildren();holSelected=null;holViewed=null;
 }
+// Associação explícita de feristas por equipe; a autorização real deve ser aplicada também no Supabase (RLS).
+const holFeristasPorGV={GV6:['139','548','907','645'],GV7:['676','832']};
+function holEquipeGV(){
+ if(currentUser?.perfil!=='gv')return null;
+ const parts=[currentUser.equipe_codigo,currentUser.equipe,currentUser.nome,currentUser.login].map(x=>String(x??'').trim());
+ if(parts.some(x=>/^GV\s*6$/i.test(x)||/\bRONEY\b/i.test(x)))return 'GV6';
+ if(parts.some(x=>/^GV\s*7$/i.test(x)||/\bDEOMAR\b/i.test(x)))return 'GV7';
+ const setores=Array.isArray(currentUser.setores)?currentUser.setores:[];
+ if(setores.length&&setores.every(x=>/^6\d{2}$/.test(String(x))))return 'GV6';
+ if(setores.length&&setores.every(x=>/^7\d{2}$/.test(String(x))))return 'GV7';
+ return null;
+}
+function holPodeVerFeristaGV(r){
+ const equipe=holEquipeGV();return !!equipe&&holFeristasPorGV[equipe].includes(String(r.codigo_funcionario??'').trim());
+}
 function holManager(){return ['gv','gc','admin'].includes(currentUser?.perfil);}
 function holSelect(r,preview=false,previewComp=null){holCloseDetail();holSelected=preview?null:r;const comp=preview?previewComp:holCompetencias.find(x=>x.id===r.competencia_id);holViewed={r,comp,preview};$('holDetails').classList.remove('hidden');$('holDetailTitle').textContent=preview?'Prévia — '+r.nome_funcionario:r.nome_funcionario;$('holDetailMeta').textContent=(comp?holDate(comp)+' · ':'')+'Setor '+r.setor+' · Código '+r.codigo_funcionario;$('holDetailTotal').textContent=holMoney.format(Number(r.remuneracao_total));$('holDetailNotice').textContent='';$('holRecordActions').classList.toggle('hidden',preview||!holAdmin());holRenderSheet(r,comp);if(!preview&&holAdmin())holLinkRender(r);}
 function holLinkRender(r){const linked=holLinkByCode(r.codigo_funcionario);holFillAccounts($('holLinkUser'),r,linked?.usuario_id||'');$('holLinkStatus').textContent=linked?.usuario_id?'Funcionário vinculado.':'Funcionário sem usuário vinculado.';}
 function holRows(){const root=$('holBody');root.closest('.hol-list-table').classList.toggle('hol-manager-list',holManager());if(holManager())holCloseDetail();root.replaceChildren();const q=holNorm($('holSearch').value);const rows=holRegistros.filter(r=>[r.nome_funcionario,r.codigo_funcionario,r.setor].some(v=>holNorm(v).includes(q)));for(const r of rows){const tr=root.insertRow();for(const v of [r.codigo_funcionario,r.nome_funcionario,r.setor,holMoney.format(Number(r.remuneracao_total))])tr.insertCell().textContent=v;const meta=document.createElement('small');meta.className='hol-mobile-meta';meta.textContent='Cód. '+r.codigo_funcionario+' · Setor '+r.setor;tr.cells[1].append(meta);const cell=tr.insertCell(),wrap=document.createElement('div');wrap.className='hol-row-actions';const b=document.createElement('button');b.type='button';b.className='secondary hol-small';b.textContent='Visualizar';b.setAttribute('aria-controls','holDetails');b.setAttribute('aria-expanded','false');
  const expand=()=>{holSelect(r);if(holManager()){const detail=document.createElement('tr');detail.className='hol-inline-detail';const td=detail.insertCell();td.colSpan=5;tr.after(detail);td.append($('holDetails'));b.textContent='Recolher';b.setAttribute('aria-expanded','true');}};
- b.onclick=()=>{if(holManager()&&b.getAttribute('aria-expanded')==='true'){holCloseDetail();return;}expand();if(!holManager())$('holDetails').scrollIntoView({behavior:'smooth',block:'start'});};const pdf=document.createElement('button');pdf.type='button';pdf.className='secondary hol-small';pdf.textContent='PDF';pdf.setAttribute('aria-label','Baixar PDF de '+r.nome_funcionario);pdf.onclick=()=>{expand();holExportPdf();};wrap.append(b,pdf);cell.append(wrap);}holStatus(rows.length?rows.length+' holerite(s)':'Nenhum holerite disponível.');}
+ b.onclick=()=>{if(holManager()&&b.getAttribute('aria-expanded')==='true'){holCloseDetail();return;}expand();if(!holManager())$('holDetails').scrollIntoView({behavior:'smooth',block:'start'});};const pdf=document.createElement('button');pdf.type='button';pdf.className='secondary hol-small';pdf.textContent='PDF';pdf.setAttribute('aria-label','Baixar PDF de '+r.nome_funcionario);pdf.onclick=()=>{expand();holExportPdf();};wrap.append(b,pdf);cell.append(wrap);}holStatus(rows.length?rows.length+' holerite(s)':'Nenhum holerite disponível.');if(currentUser?.perfil==='rn'&&rows.length===1){holSelect(rows[0]);}}
 async function holLoad(preferred){const e=holEpoch,owner=currentUser,seq=++holLoadSeq,ok=()=>holOk(e,owner)&&seq===holLoadSeq;holCloseDetail();$('holBody').replaceChildren();holStatus('Carregando...');
  try{
  const queries=[supabase.from('portal_holerite_competencias').select('id,ano,mes,status').order('ano',{ascending:false}).order('mes',{ascending:false}),supabase.from('portal_holerite_aparencia').select('cores').eq('id',1).maybeSingle()];
