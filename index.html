@@ -2655,6 +2655,8 @@
 #veicPage .veic-popup .veic-map-link{margin-top:6px}
 #veicPage .veic-kpis>div{border-top:3px solid #214c83;background:#fff}
 @media(max-width:640px){#veicPage .veic-tabs button{padding:9px 11px;font-size:12px}#veicPage .veic-panel{padding:12px}#veicMap{height:390px}}
+      /* Pontuacao Veiculos: nao sobrepor resultados com o botao flutuante. */
+      body.veic-hide-notes-fab #notesFab { display: none !important; }
 </style>
     <style>
       #incentivosPage .inc-hero {
@@ -4093,6 +4095,12 @@
         ]) {
           $(id).classList.toggle("hidden", id !== page);
         }
+        // Ocultar somente o atalho flutuante no modulo Veiculos para GV, GC e Admin.
+        // O acesso a Minhas Anotacoes nos demais modulos permanece inalterado.
+        document.body.classList.toggle(
+          "veic-hide-notes-fab",
+          page === "veicPage" && ["gv", "gc", "admin"].includes(currentUser?.perfil)
+        );
         $("navFer").classList.toggle("active", page === "ferPage");
         $("navInicio").classList.toggle("active", page === "homePage");
         $("navCompradores").classList.toggle(
