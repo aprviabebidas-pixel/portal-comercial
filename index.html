@@ -2161,12 +2161,24 @@
         }
       }
 
+      /* Botão de anotações: área lateral reservada, sem cobrir tabelas. */
+      @media (min-width: 801px) {
+        .main .content { padding-right: 104px; padding-bottom: 100px; }
+        #notesFab { right: 17px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+      }
+      @media (max-width: 800px) {
+        .main .content { padding-bottom: 110px; }
+        #notesFab { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+      }
+      @media print {
+        #notesFab, #notesShade, #notesPanel { display: none !important; }
+      }
+
       /* Minhas Anotações */
       #notesFab {
         position: fixed;
-        left: 12px;
-        right: auto;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        right: 17px;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
         z-index: 90;
         width: 56px;
         height: 56px;
@@ -2178,7 +2190,6 @@
         place-items: center;
         box-shadow: 0 5px 18px #101d3440;
       }
-      @media print { #notesFab, #notesShade, #notesPanel { display: none !important; } }
       #notesShade {
         position: fixed;
         inset: 0;
