@@ -2164,8 +2164,9 @@
       /* Minhas Anotações */
       #notesFab {
         position: fixed;
-        right: 18px;
-        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        right: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         z-index: 90;
         width: 56px;
         height: 56px;
@@ -2177,6 +2178,7 @@
         place-items: center;
         box-shadow: 0 5px 18px #101d3440;
       }
+      @media print { #notesFab, #notesShade, #notesPanel { display: none !important; } }
       #notesShade {
         position: fixed;
         inset: 0;
@@ -2642,23 +2644,7 @@
 #veicPage .veic-popup .veic-map-link{margin-top:6px}
 #veicPage .veic-kpis>div{border-top:3px solid #214c83;background:#fff}
 @media(max-width:640px){#veicPage .veic-tabs button{padding:9px 11px;font-size:12px}#veicPage .veic-panel{padding:12px}#veicMap{height:390px}}
-
-      /* Modo apresentação: captura limpa em todos os módulos */
-      #presentationToggle {
-        position: fixed; left: 14px; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-        z-index: 95; padding: 9px 13px; border-radius: 12px;
-        background: #174c87; color: white; border: 1px solid #174c87;
-        font: 600 12px system-ui, sans-serif; cursor: pointer;
-        box-shadow: 0 4px 14px rgba(0,0,0,.18);
-      }
-      body.presentation-mode #notesFab,
-      body.presentation-mode #notesShade,
-      body.presentation-mode #notesPanel,
-      body.presentation-mode #presentationToggle { display: none !important; }
-      @media print {
-        #notesFab, #notesShade, #notesPanel, #presentationToggle { display: none !important; }
-      }
-\n    </style>
+</style>
     <style>
       #incentivosPage .inc-hero {
         background: linear-gradient(120deg, #142a4b, #2359a0);
@@ -3845,7 +3831,6 @@
       </div>
     </div>
 
-    <button id="presentationToggle" type="button" title="Modo apresentação (Ctrl+Shift+P)">▣ Modo apresentação</button>
     <button
       id="notesFab"
       class="hidden"
@@ -9989,31 +9974,7 @@ veicEl('veicGeocodificar').onclick=()=>veicGeocode().catch(veicError);
 veicEl('veicMes').value=new Date().getMonth()+1;veicEl('veicAno').value=new Date().getFullYear();
 // === FIM PONTUAÇÃO VEÍCULOS ===
 
-
-      // Modo apresentação global: mantém dados e filtros intactos.
-      (function () {
-        const toggle = document.getElementById('presentationToggle');
-        const notesFab = document.getElementById('notesFab');
-        function setPresentation(enabled) {
-          document.body.classList.toggle('presentation-mode', enabled);
-          toggle.setAttribute('aria-pressed', String(enabled));
-          if (enabled && notesFab && !notesFab.classList.contains('hidden')) {
-            // O painel é apenas ocultado visualmente; não altera as anotações.
-          }
-        }
-        toggle.addEventListener('click', () => setPresentation(true));
-        document.addEventListener('keydown', (event) => {
-          const el = event.target;
-          const editing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-          if (event.key === 'Escape' && document.body.classList.contains('presentation-mode')) {
-            setPresentation(false);
-          } else if (!editing && event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'p') {
-            event.preventDefault();
-            setPresentation(!document.body.classList.contains('presentation-mode'));
-          }
-        });
-      })();
-\n      init();
+      init();
     </script>
   </body>
 </html>
