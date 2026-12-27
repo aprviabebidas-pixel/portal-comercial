@@ -3149,7 +3149,7 @@
                 </button>
               </article>
               <article class="card"><div class="emoji">🏷️</div><h3>Tabela de Preços</h3><p>Consulte os preços de Cerveja, NAB e Marketplace.</p><span class="status">EM DESENVOLVIMENTO</span><button id="openPriceCard" class="primary" type="button">Acessar Tabela de Preços</button></article>
-<article class="card"><div class="emoji">🚗</div><h3>Pontuação Veículos</h3><p>Consulte infrações, pontuação oficial e mapa por competência.</p><span class="status">DISPONÍVEL</span><button class="primary" id="openVeicCard" type="button">Acessar Pontuação Veículos</button></article>
+<article class="card"><div class="emoji">🏍️</div><h3>Pontuação Veículos</h3><p>Consulte infrações, pontuação oficial e mapa por competência.</p><span class="status">DISPONÍVEL</span><button class="primary" id="openVeicCard" type="button">Acessar Pontuação Veículos</button></article>
 <article class="card"><div class="emoji">📄</div><h3>Holerite</h3><p>Consulte sua remuneração fechada por mês.</p><span class="status">EM DESENVOLVIMENTO</span><button id="openHolCard" class="primary" type="button">Acessar Holerite</button></article>
 <article class="card"><div class="emoji">👥</div><h3>Base de Clientes</h3><p>Consulte os clientes, setores, visitas e situação cadastral.</p><span class="status">EM DESENVOLVIMENTO</span><button id="openBaseCard" class="primary" type="button">Acessar Base de Clientes</button></article>
               <article class="card"><div class="emoji">💰</div><h3>PDVs Inadimplentes</h3><p>Consulte os clientes inadimplentes, valores pendentes e dias de atraso por setor e rota de visita.</p><span class="status">DISPONÍVEL</span><button id="openInadCard" class="primary" type="button">Acessar Inadimplentes</button></article>
@@ -9965,7 +9965,7 @@ for(const [id,tab] of [['veicTabPontos','pontos'],['veicTabOcorr','ocorr'],['vei
 veicEl('veicPrever').onclick=()=>veicPreviewFile().catch(veicError);
 veicEl('veicImportar').onclick=()=>veicImport().catch(veicError);
 veicEl('veicCondutorAdmin').onchange=veicSelectCond;
-veicEl('veicSituacao').onchange=()=>{veicEl('veicUsuario').disabled=veicEl('veicSituacao').value!=='rn';veicEl('veicEquipe').value=c?.equipe_id||'';veicEl('veicFuncao').value=c?.funcao||'';veicEl('veicEquipeBox').classList.toggle('veic-hidden',c?.situacao!=='equipe');veicEl('veicFuncaoBox').classList.toggle('veic-hidden',c?.situacao!=='equipe');};
+
 veicEl('veicSalvarCondutor').onclick=()=>veicSaveCond().catch(veicError);
 veicEl('veicGeocodificar').onclick=()=>veicGeocode().catch(veicError);
 veicEl('veicMes').value=new Date().getMonth()+1;veicEl('veicAno').value=new Date().getFullYear();
